@@ -7,8 +7,10 @@ use Backpack\CRUD\Tests\config\Http\Controllers\UploaderValidationCrudController
 use Backpack\CRUD\Tests\config\Models\Uploader;
 use Backpack\CRUD\Tests\config\Models\User;
 use Backpack\CRUD\Tests\config\Uploads\HasUploadedFiles;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
 /**
  * @covers Backpack\CRUD\app\Library\Validation\Rules\BackpackCustomRule
@@ -374,6 +376,117 @@ class UploadersValidationTest extends BaseDBCrudPanel
         $this->assertEquals('The upload multiple field must have at least 2 items.', session('errors')->get('upload_multiple')[0]);
 
         $this->assertDatabaseCount('uploaders', 1);
+    }
+
+    /**
+     * The upload_multiple field also sends a hidden text input with the same name, so the
+     * request has "upload_multiple[0]" both as text and as a file. Since Laravel 13.25,
+     * Request::all() prefers the text value on colliding keys.
+     */
+    public function test_it_stores_multiple_files_sent_together_with_the_hidden_input()
+    {
+        $response = $this->sendFormWithFiles('POST', $this->testBaseUrl, ['upload_multiple' => ['']], [], [
+            'upload' => $this->getUploadedFile('avatar1.jpg'),
+            'upload_multiple' => $this->getUploadedFiles(['avatar2.jpg', 'avatar3.jpg']),
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect($this->testBaseUrl);
+
+        $this->assertDatabaseHas('uploaders', [
+            'upload' => 'avatar1.jpg',
+            'upload_multiple' => json_encode(['avatar2.jpg', 'avatar3.jpg']),
+        ]);
+
+        $this->assertTrue(Storage::disk('uploaders')->exists('avatar2.jpg'));
+        $this->assertTrue(Storage::disk('uploaders')->exists('avatar3.jpg'));
+    }
+
+    public function test_it_stores_multiple_files_when_the_hidden_input_holds_the_selected_file_names()
+    {
+        // the field's JS writes the selected file names into the hidden input
+        $selectedFiles = json_encode([
+            ['name' => 'avatar2.jpg', 'type' => 'image/jpeg'],
+            ['name' => 'avatar3.jpg', 'type' => 'image/jpeg'],
+        ]);
+
+        $response = $this->sendFormWithFiles('POST', $this->testBaseUrl, ['upload_multiple' => [$selectedFiles]], [], [
+            'upload' => $this->getUploadedFile('avatar1.jpg'),
+            'upload_multiple' => $this->getUploadedFiles(['avatar2.jpg', 'avatar3.jpg']),
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect($this->testBaseUrl);
+
+        $this->assertDatabaseHas('uploaders', [
+            'upload_multiple' => json_encode(['avatar2.jpg', 'avatar3.jpg']),
+        ]);
+    }
+
+    public function test_it_validates_multiple_files_sent_together_with_the_hidden_input()
+    {
+        $response = $this->sendFormWithFiles('POST', $this->testBaseUrl, ['upload_multiple' => ['']], [], [
+            'upload' => $this->getUploadedFile('avatar1.jpg'),
+            'upload_multiple' => [
+                $this->getUploadedFile('avatar2.jpg'),
+                $this->getUploadedFile('avatar1.pdf', 'application/pdf'),
+            ],
+        ]);
+
+        $response->assertSessionHasErrors('upload_multiple');
+        $this->assertEquals('The upload multiple field must be a file of type: jpg.', session('errors')->get('upload_multiple')[0]);
+
+        $this->assertDatabaseCount('uploaders', 0);
+    }
+
+    public function test_it_validates_min_files_sent_together_with_the_hidden_input()
+    {
+        $response = $this->sendFormWithFiles('POST', $this->testBaseUrl, ['upload_multiple' => ['']], [], [
+            'upload' => $this->getUploadedFile('avatar1.jpg'),
+            'upload_multiple' => $this->getUploadedFiles(['avatar2.jpg']),
+        ]);
+
+        $response->assertSessionHasErrors('upload_multiple');
+        $this->assertEquals('The upload multiple field must have at least 2 items.', session('errors')->get('upload_multiple')[0]);
+
+        $this->assertDatabaseCount('uploaders', 0);
+    }
+
+    public function test_it_adds_multiple_files_sent_together_with_the_hidden_input_when_updating()
+    {
+        self::initUploaderWithFiles();
+
+        $response = $this->sendFormWithFiles('PUT', $this->testBaseUrl.'/1', ['upload_multiple' => [''], 'id' => 1], [], [
+            'upload_multiple' => $this->getUploadedFiles(['avatar4.jpg', 'avatar5.jpg']),
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect($this->testBaseUrl);
+
+        $this->assertDatabaseHas('uploaders', [
+            'upload' => 'avatar1.jpg',
+            'upload_multiple' => json_encode(['avatar2.jpg', 'avatar3.jpg', 'avatar4.jpg', 'avatar5.jpg']),
+        ]);
+    }
+
+    /**
+     * Send the request like a browser would: text inputs and files with the same name each get their
+     * own indexes. $this->call() can't do that, because it overwrites the files with any array of
+     * the same name found in the parameters.
+     */
+    protected function sendFormWithFiles(string $method, string $uri, array $parameters, array $cookies, array $files)
+    {
+        $kernel = $this->app->make(HttpKernel::class);
+
+        $symfonyRequest = SymfonyRequest::create(
+            $this->prepareUrlForRequest($uri), $method, $parameters, $cookies, $files, $this->serverVariables
+        );
+
+        $response = $kernel->handle($request = $this->createTestRequest($symfonyRequest));
+
+        $kernel->terminate($request, $response);
+
+        return $this->createTestResponse($response, $request);
     }
 
     protected static function initUploaderWithImages()

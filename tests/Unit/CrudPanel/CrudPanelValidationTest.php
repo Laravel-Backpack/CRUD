@@ -318,6 +318,50 @@ class CrudPanelValidationTest extends \Backpack\CRUD\Tests\config\CrudPanel\Base
         }
     }
 
+    public function testItValidatesNestedMultipleUploadsSentTogetherWithTheHiddenInput()
+    {
+        $this->crudPanel->setModel(User::class);
+        $this->crudPanel->setValidation([
+            'gallery.*.images' => ValidUploadMultiple::field(['required', 'min:2'])->file('file|mimes:pdf'),
+        ]);
+
+        // like a browser, the hidden input and the first file share the same key
+        $request = request()->create('users/', 'POST', ['gallery' => [['images' => ['']]]], [], [
+            'gallery' => [['images' => [
+                UploadedFile::fake()->create('test1.pdf', 10),
+                UploadedFile::fake()->create('test2.pdf', 10),
+            ]]],
+        ]);
+
+        $this->crudPanel->setRequest($request);
+
+        $this->assertSame($request, $this->crudPanel->validateRequest());
+    }
+
+    public function testItValidatesTheFilesOfNestedMultipleUploadsSentTogetherWithTheHiddenInput()
+    {
+        $this->crudPanel->setModel(User::class);
+        $this->crudPanel->setValidation([
+            'gallery.*.images' => ValidUploadMultiple::field(['required', 'min:2'])->file('file|mimes:pdf'),
+        ]);
+
+        $request = request()->create('users/', 'POST', ['gallery' => [['images' => ['']]]], [], [
+            'gallery' => [['images' => [
+                UploadedFile::fake()->create('test1.jpg', 10),
+                UploadedFile::fake()->create('test2.pdf', 10),
+            ]]],
+        ]);
+
+        $this->crudPanel->setRequest($request);
+
+        try {
+            $this->crudPanel->validateRequest();
+            $this->fail('The jpg file should not pass the pdf validation.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertEquals(['gallery.0.images' => ['The gallery images field must be a file of type: pdf.']], $e->errors());
+        }
+    }
+
     public function testItValidatesNestedRulesAgainstJsonEncodedInputs()
     {
         $this->crudPanel->setModel(User::class);
