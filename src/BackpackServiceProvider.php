@@ -281,7 +281,7 @@ class BackpackServiceProvider extends ServiceProvider
     public function setupFallbackRoute()
     {
         // without a prefix the fallback would catch every unknown URL in the app, not just the admin ones
-        if (! config('backpack.base.setup_fallback_route', false) ||trim((string) config('backpack.base.route_prefix'), '/') === '') {
+        if (! config('backpack.base.setup_fallback_route', false) || trim((string) config('backpack.base.route_prefix'), '/') === '') {
             return;
         }
 
