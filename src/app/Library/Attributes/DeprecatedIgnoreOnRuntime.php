@@ -11,4 +11,7 @@ use Attribute;
 #[Attribute(Attribute::TARGET_METHOD)]
 class DeprecatedIgnoreOnRuntime
 {
+    public function __construct(public readonly string $reason = '')
+    {
+    }
 }

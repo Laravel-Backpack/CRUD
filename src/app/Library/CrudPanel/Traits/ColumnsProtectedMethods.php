@@ -237,7 +237,7 @@ trait ColumnsProtectedMethods
      * Infer the attribute for the column when needed.
      *
      * @param  array  $column
-     * @return void
+     * @return array
      */
     protected function makeSureColumnHasAttribute(array $column)
     {
