@@ -337,7 +337,8 @@ window.crud.initializeTable = function(tableId, customConfig = {}) {
               "infoPostFix":    config.language.infoPostFix || '',
               "thousands":      config.language.thousands || '',
               "lengthMenu":     config.language.lengthMenu || '',
-              "loadingRecords": config.language.loadingRecords || '',
+              // the spinner already shows the table is loading, this text would only show through under it
+              "loadingRecords": '',
               "processing":     "<img src='" + config.spinnerUrl + "' alt='" + (config.language.processing || '') + "'>",
               "search": "_INPUT_",
               "searchPlaceholder": (config.language.search || '') + "...",
@@ -605,6 +606,13 @@ window.crud.initializeTable = function(tableId, customConfig = {}) {
 
     // Initialize the DataTable with the config
     const dtInstance = $('#'+tableId).DataTable(dataTableConfig);
+
+    // Responsive only hides the columns that don't fit after the first page of data is drawn. Until then
+    // the table showed every column, so on small screens it went past the edge of the page while loading.
+    if (config.responsiveTable && dtInstance.responsive) {
+        try { dtInstance.responsive.recalc(); } catch (e) { /* noop */ }
+    }
+
     const seededHint = (window.crud.tables[tableId] && typeof window.crud.tables[tableId].__firstVisibleColumnHint === 'number')
         ? window.crud.tables[tableId].__firstVisibleColumnHint
         : -1;
