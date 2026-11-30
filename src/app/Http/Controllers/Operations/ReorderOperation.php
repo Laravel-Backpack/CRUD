@@ -3,6 +3,7 @@
 namespace Backpack\CRUD\app\Http\Controllers\Operations;
 
 use Backpack\CRUD\app\Library\CrudPanel\Hooks\Facades\LifecycleHook;
+use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
 
 trait ReorderOperation
@@ -91,7 +92,7 @@ trait ReorderOperation
             abort(403, 'Reorder is disabled.');
         }
 
-        $all_entries = json_decode((string) \Request::input('tree'), true);
+        $all_entries = json_decode((string) Request::input('tree'), true);
 
         if (is_array($all_entries) && count($all_entries)) {
             $count = $this->crud->updateTreeOrder($all_entries);

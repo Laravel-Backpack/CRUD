@@ -4,9 +4,9 @@ namespace Backpack\CRUD\app\Models\Traits;
 
 use Backpack\CRUD\app\Exceptions\FileTypeNotAllowedException;
 use Backpack\CRUD\app\Library\Uploaders\Support\FileExtensions;
-use DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /*
@@ -43,13 +43,13 @@ trait HasUploadFields
         if (request()->hasFile($attribute_name) &&
             $this->{$attribute_name} &&
             $this->{$attribute_name} != null) {
-            \Storage::disk($disk)->delete($this->{$attribute_name});
+            Storage::disk($disk)->delete($this->{$attribute_name});
             $this->attributes[$attribute_name] = null;
         }
 
         // if the file input is empty, delete the file from the disk
         if (is_null($value) && $this->{$attribute_name} != null) {
-            \Storage::disk($disk)->delete($this->{$attribute_name});
+            Storage::disk($disk)->delete($this->{$attribute_name});
             $this->attributes[$attribute_name] = null;
         }
 
@@ -137,7 +137,7 @@ trait HasUploadFields
         if ($files_to_clear) {
             foreach ($attribute_value as $filename) {
                 if (in_array($filename, $files_to_clear)) {
-                    \Storage::disk($disk)->delete($filename);
+                    Storage::disk($disk)->delete($filename);
                     $attribute_value = Arr::where($attribute_value, function ($value, $key) use ($filename) {
                         return $value != $filename;
                     });
