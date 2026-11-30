@@ -61,6 +61,11 @@ return [
     // table contains the `email_verified_at` column.
     'setup_email_verification_routes' => false,
 
+    // Set this to true to send unknown URLs under the route_prefix through the admin middleware,
+    // so visitors that are not logged in get the same response (redirect to login) whether a page
+    // exists or not. Logged in admins still get a 404. It's never added when the route_prefix is empty.
+    'setup_fallback_route' => false,
+
     // When email verification is enabled, automatically add the Verified middleware to Backpack routes?
     // Set false if you want to use your own Verified middleware in `middleware_class`.
     'setup_email_verification_middleware' => true,

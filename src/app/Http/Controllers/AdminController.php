@@ -38,4 +38,15 @@ class AdminController extends Controller
         // The '/admin' route is not to be used as a page, because it breaks the menu's active state.
         return redirect(backpack_url('dashboard'));
     }
+
+    /**
+     * Respond to unknown URLs under the admin prefix.
+     * Visitors that are not logged in never get here, the admin middleware handles them first.
+     *
+     * @return never
+     */
+    public function notFound()
+    {
+        abort(404);
+    }
 }
