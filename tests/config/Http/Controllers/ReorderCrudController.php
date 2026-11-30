@@ -23,5 +23,9 @@ class ReorderCrudController extends CrudController
         if (request()->query('disabled')) {
             $this->crud->disableReorder();
         }
+
+        if (request()->query('unescaped')) {
+            $this->crud->set('reorder.escaped', false);
+        }
     }
 }
