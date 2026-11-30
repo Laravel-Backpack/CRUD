@@ -81,6 +81,7 @@ class PublishView extends Command
                 .$sourceFile.
                 ' - make sure you\'ve picked an existing view file'
             );
+
             return;
         } else {
             $canCopy = true;
@@ -110,7 +111,6 @@ class PublishView extends Command
                         .$copiedFile.
                         ' for unknown reason'
                     );
-                    return;
                 }
             }
         }

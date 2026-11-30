@@ -147,6 +147,7 @@ trait PrettyCommandOutput
             }
 
             $this->line("  $text");
+
             return;
         }
 

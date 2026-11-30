@@ -44,7 +44,7 @@ trait AuthenticatesUsers
             $this->hasTooManyLoginAttempts($request)) {
             $this->fireLockoutEvent($request);
 
-            $this->sendLockoutResponse($request);
+            return $this->sendLockoutResponse($request);
         }
 
         if ($this->attemptLogin($request)) {
