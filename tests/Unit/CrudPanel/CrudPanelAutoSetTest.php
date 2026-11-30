@@ -4,11 +4,6 @@ namespace Backpack\CRUD\Tests\Unit\CrudPanel;
 
 use Backpack\CRUD\Tests\config\Models\ColumnType;
 
-class MyColumnTypeWithOtherConnection extends ColumnType
-{
-    protected $connection = 'testing_2';
-}
-
 /**
  * @covers Backpack\CRUD\app\Library\CrudPanel\Traits\Autoset
  * @covers Backpack\CRUD\app\Library\CrudPanel\CrudPanel
