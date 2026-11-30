@@ -115,10 +115,18 @@ form .select2.select2-container {
     z-index: 1;
 }
 
-/* Ensure any processing indicator within or related to table wrapper covers full area */
 .dataTables_wrapper,
 div[id$="_wrapper"] {
     position: relative !important;
+}
+
+/* DataTables puts the processing indicator (loading overlay) right next to its table: inside the
+   table's layout cell, or inside .dt-scroll when scrollX is on. That container gets positioned,
+   so the overlay covers exactly the table, not the controls around it. */
+.dt-layout-table > div,
+.dt-scroll,
+div:has(> .dt-processing) {
+    position: relative;
 }
 
 .dataTables_wrapper > .dataTables_processing,
@@ -133,13 +141,12 @@ div[id$="_wrapper"] .dt-processing {
     top: 0 !important;
     left: 0 !important;
     right: 0 !important;
-    bottom: 40px !important;
-    width: 100% !important;
-    height: calc(100% - 40px) !important;
+    bottom: 0 !important;
+    width: auto !important;
+    height: auto !important;
     transform: none !important;
     margin: 0 !important;
     z-index: 1000 !important;
-    inset: unset !important;
 }
 
 /* Force all table containers to be visible */

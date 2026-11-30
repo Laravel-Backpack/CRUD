@@ -222,9 +222,11 @@ window.crud.initializeTable = function(tableId, customConfig = {}) {
     config.defaultPageLength = parseInt(tableElement.getAttribute('data-default-page-length')) || 10;
     config.spinnerUrl = tableElement.getAttribute('data-spinner-url') || '';
     
-    // Parse language strings from data attribute
+    // Parse language strings from data attribute. It's not called "data-language" anymore, because DataTables
+    // reads data-* attributes on the table as options, and that one replaced the language config below
+    // (e.g. the spinner). "data-language" is still read for datatable views published before the rename.
     try {
-        config.language = JSON.parse(tableElement.getAttribute('data-language') || '{}');
+        config.language = JSON.parse(tableElement.getAttribute('data-localized-strings') || tableElement.getAttribute('data-language') || '{}');
     } catch (e) {
         console.error(`Error parsing language data attribute for table ${tableId}:`, e);
         config.language = {};
@@ -335,7 +337,8 @@ window.crud.initializeTable = function(tableId, customConfig = {}) {
               "infoPostFix":    config.language.infoPostFix || '',
               "thousands":      config.language.thousands || '',
               "lengthMenu":     config.language.lengthMenu || '',
-              "loadingRecords": config.language.loadingRecords || '',
+              // the spinner already shows the table is loading, this text would only show through under it
+              "loadingRecords": '',
               "processing":     "<img src='" + config.spinnerUrl + "' alt='" + (config.language.processing || '') + "'>",
               "search": "_INPUT_",
               "searchPlaceholder": (config.language.search || '') + "...",
@@ -541,27 +544,9 @@ window.crud.initializeTable = function(tableId, customConfig = {}) {
         };
     }
     
-    // Add initComplete callback to fix processing indicator positioning
+    // the processing indicator (loading overlay) is placed by DataTables right next to its own table,
+    // and common.css makes it cover just that table, so there's nothing to move or resize here
     dataTableConfig.initComplete = function(settings, json) {
-        // Move processing indicator into table wrapper if it exists outside
-        const tableWrapper = document.querySelector('#' + tableId + '_wrapper');
-        const processingIndicator = document.querySelector('.dataTables_processing, .dt-processing');
-        
-        if (tableWrapper && processingIndicator && !tableWrapper.contains(processingIndicator)) {
-            // Move the processing indicator into the wrapper
-            tableWrapper.appendChild(processingIndicator);
-            
-            // Ensure proper positioning
-            processingIndicator.style.position = 'absolute';
-            processingIndicator.style.top = '0';
-            processingIndicator.style.left = '0';
-            processingIndicator.style.right = '0';
-            processingIndicator.style.bottom = '0';
-            processingIndicator.style.width = 'auto';
-            processingIndicator.style.height = 'auto';
-            processingIndicator.style.zIndex = '1000';
-        }
-        
         if (typeof window.crud.initCompleteCallback === 'function') {
             window.crud.initCompleteCallback.call(this, settings, json);
         }
@@ -621,6 +606,13 @@ window.crud.initializeTable = function(tableId, customConfig = {}) {
 
     // Initialize the DataTable with the config
     const dtInstance = $('#'+tableId).DataTable(dataTableConfig);
+
+    // Responsive only hides the columns that don't fit after the first page of data is drawn. Until then
+    // the table showed every column, so on small screens it went past the edge of the page while loading.
+    if (config.responsiveTable && dtInstance.responsive) {
+        try { dtInstance.responsive.recalc(); } catch (e) { /* noop */ }
+    }
+
     const seededHint = (window.crud.tables[tableId] && typeof window.crud.tables[tableId].__firstVisibleColumnHint === 'number')
         ? window.crud.tables[tableId].__firstVisibleColumnHint
         : -1;
@@ -1052,55 +1044,6 @@ function setupTableEvents(tableId, config) {
         // move first-column buttons to the first visible cell
         repositionFirstColButtons();
     }).dataTable();
-
-    $(`#${tableId}`).on('processing.dt', function(e, settings, processing) {
-        if (processing) {
-            setTimeout(function() {
-                const tableWrapper = document.querySelector('#' + tableId + '_wrapper');
-                const processingIndicator = document.querySelector('.dataTables_processing, .dt-processing');
-                
-                if (tableWrapper && processingIndicator) {
-                    if (!tableWrapper.contains(processingIndicator)) {
-                        tableWrapper.appendChild(processingIndicator);
-                    }
-                    
-                    processingIndicator.style.cssText = `
-                        position: absolute !important;
-                        top: 0 !important;
-                        left: 0 !important;
-                        right: 0 !important;
-                        bottom: 60px !important;
-                        width: 100% !important;
-                        height: calc(100% - 60px) !important;
-                        z-index: 1000 !important;
-                        transform: none !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
-                        display: flex !important;
-                        justify-content: center !important;
-                        align-items: center !important;
-                        background: var(--bp-processing-bg, rgba(255, 255, 255, 0.8)) !important;
-                        font-size: 0 !important;
-                        color: transparent !important;
-                        text-indent: -9999px !important;
-                        overflow: hidden !important;
-                    `;
-                    
-                    tableWrapper.style.position = 'relative';
-                    
-                    const allChildren = processingIndicator.querySelectorAll('*:not(img)');
-                    allChildren.forEach(child => {
-                        child.style.cssText = 'display: none !important; visibility: hidden !important; opacity: 0 !important;';
-                    });
-                    
-                    const images = processingIndicator.querySelectorAll('img');
-                    images.forEach(img => {
-                        img.style.cssText = 'display: block !important; visibility: visible !important; opacity: 1 !important; width: 40px !important; height: 40px !important; margin: 0 auto !important;';
-                    });
-                }
-            }, 10);
-        }
-    });
 
     $(`#${tableId}`).on('column-visibility.dt', function(event) {
         // defer past DataTables/Responsive's own listeners

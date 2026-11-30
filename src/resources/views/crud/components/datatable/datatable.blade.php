@@ -96,7 +96,7 @@
       data-searchable-table="{{ var_export($crud->getOperationSetting('searchableTable') ?? true) }}"
       data-search-delay="{{ $crud->getOperationSetting('searchDelay') ?? 500 }}"
       data-total-entry-count="{{ var_export($crud->getOperationSetting('totalEntryCount') ?? false) }}"
-      data-language="{{ json_encode($datatableLocalizedStrings) }}"
+      data-localized-strings="{{ json_encode($datatableLocalizedStrings) }}"
       data-spinner-url="{{ Basset::getUrl('vendor/backpack/crud/src/resources/assets/img/spinner.svg') }}"
       cellspacing="0">
     @php
