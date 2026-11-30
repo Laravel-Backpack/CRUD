@@ -49,6 +49,9 @@ class BackpackServiceProvider extends ServiceProvider
     // Where custom routes can be written, and will be registered by Backpack.
     public $customRoutesFilePath = '/routes/backpack/custom.php';
 
+    // Where the fallback route for unknown admin URLs lives, inside the package.
+    public $fallbackRouteFilePath = '/routes/backpack/fallback.php';
+
     /**
      * Perform post-registration booting of services.
      *
@@ -61,6 +64,7 @@ class BackpackServiceProvider extends ServiceProvider
         $this->registerMiddlewareGroup($this->app->router);
         $this->setupRoutes($this->app->router);
         $this->setupCustomRoutes($this->app->router);
+        $this->setupFallbackRoute();
         $this->publishFiles();
         $this->sendUsageStats();
 
@@ -267,6 +271,21 @@ class BackpackServiceProvider extends ServiceProvider
         if (file_exists(base_path().$this->customRoutesFilePath)) {
             $this->loadRoutesFrom(base_path().$this->customRoutesFilePath);
         }
+    }
+
+    /**
+     * Load the fallback route for unknown URLs under the admin prefix.
+     *
+     * @return void
+     */
+    public function setupFallbackRoute()
+    {
+        // without a prefix the fallback would catch every unknown URL in the app, not just the admin ones
+        if (! config('backpack.base.setup_fallback_route', false) || trim((string) config('backpack.base.route_prefix'), '/') === '') {
+            return;
+        }
+
+        $this->loadRoutesFrom(__DIR__.$this->fallbackRouteFilePath);
     }
 
     public function loadViewNamespace($domain, $namespace)
