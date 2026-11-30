@@ -37,7 +37,7 @@ if(!function_exists('tree_element')) {
             $entry->tree_element_shown = true;
             $entryLabel = ($crud->get('reorder.escaped') ?? true) ? e(object_get($entry, $crud->get('reorder.label'))) : object_get($entry, $crud->get('reorder.label'));
             // show the tree element
-            echo '<li id="list_'.$entry->getKey().'">';
+            echo '<li id="list_'.e($entry->getKey()).'">';
             echo '<div><span class="disclose"><span></span></span>'.$entryLabel.'</div>';
 
             // see if this element has any children

@@ -70,4 +70,34 @@ class ReorderOperationTest extends BaseDBCrudPanel
 
         $this->assertDatabaseHas('reorders', ['id' => 1, 'parent_id' => null]);
     }
+
+    public function test_reorder_labels_are_escaped_by_default()
+    {
+        DB::table('reorders')->where('id', 1)->update(['name' => '<b>Item 1</b>']);
+
+        $this->get($this->testBaseUrl)
+            ->assertOk()
+            ->assertSee('&lt;b&gt;Item 1&lt;/b&gt;', false)
+            ->assertDontSee('<b>Item 1</b>', false);
+    }
+
+    public function test_reorder_labels_are_escaped_when_the_config_has_no_escaped_key()
+    {
+        config()->set('backpack.operations.reorder', array_diff_key(config('backpack.operations.reorder'), ['escaped' => true]));
+        DB::table('reorders')->where('id', 1)->update(['name' => '<b>Item 1</b>']);
+
+        $this->get($this->testBaseUrl)
+            ->assertOk()
+            ->assertSee('&lt;b&gt;Item 1&lt;/b&gt;', false)
+            ->assertDontSee('<b>Item 1</b>', false);
+    }
+
+    public function test_reorder_labels_are_not_escaped_when_escaping_is_disabled()
+    {
+        DB::table('reorders')->where('id', 1)->update(['name' => '<b>Item 1</b>']);
+
+        $this->get($this->testBaseUrl.'?unescaped=1')
+            ->assertOk()
+            ->assertSee('<b>Item 1</b>', false);
+    }
 }
