@@ -23,6 +23,7 @@ class Datatable extends Component
         private ?string $name = null,
         private ?bool $useFixedHeader = null,
         private ?bool $showFilterValues = null,
+        private bool $showHeader = true,
     ) {
         CrudManager::pushActiveController($controller);
 
@@ -32,7 +33,7 @@ class Datatable extends Component
             $this->crud->setOperation('list');
         }
 
-        $this->tableId = $this->generateTableId();
+        $this->tableId = self::tableIdFor($this->controller, $this->name);
 
         if (! $this->modifiesUrl) {
             $this->crud->setOperationSetting('backToAllEntriesUrl', url()->current());
@@ -91,10 +92,10 @@ class Datatable extends Component
         return null;
     }
 
-    private function generateTableId(): string
+    public static function tableIdFor(string $controller, ?string $name = null): string
     {
-        $controllerPart = str_replace('\\', '_', $this->controller);
-        $namePart = $this->name ?? 'default';
+        $controllerPart = str_replace('\\', '_', $controller);
+        $namePart = $name ?? 'default';
         $uniqueId = md5($controllerPart.'_'.$namePart);
 
         return 'crudTable_'.$uniqueId;
@@ -112,6 +113,7 @@ class Datatable extends Component
             'datatablesUrl' => url($this->crud->get('list.datatablesUrl')),
             'useFixedHeader' => $useFixedHeader,
             'showFilterValues' => $showFilterValues,
+            'showHeader' => $this->showHeader,
         ]);
     }
 }
