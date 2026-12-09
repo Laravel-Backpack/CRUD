@@ -23,7 +23,7 @@ class Datatable extends Component
         private ?string $name = null,
         private ?bool $useFixedHeader = null,
         private ?bool $showFilterValues = null,
-        private bool $showHeader = true,
+        private bool $showHeading = true,
     ) {
         CrudManager::pushActiveController($controller);
 
@@ -113,7 +113,7 @@ class Datatable extends Component
             'datatablesUrl' => url($this->crud->get('list.datatablesUrl')),
             'useFixedHeader' => $useFixedHeader,
             'showFilterValues' => $showFilterValues,
-            'showHeader' => $this->showHeader,
+            'showHeading' => $this->showHeading,
         ]);
     }
 }

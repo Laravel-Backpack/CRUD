@@ -37,7 +37,7 @@
       'ajax_error_text'    => trans('backpack::crud.ajax_error_text'),
   ];
 @endphp
-@if ($showHeader)
+@if ($showHeading)
   @include('crud::components.datatable.header', ['crud' => $crud, 'tableId' => $tableId, 'headerContainerClass' => ''])
 @endif
 <div class="row mb-2 align-items-center">

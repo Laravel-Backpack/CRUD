@@ -23,7 +23,7 @@
     {{-- THE ACTUAL CONTENT --}}
     <div class="{{ $crud->getListContentClass() }}">
 
-      <x-backpack::datatable :controller="$controller" :crud="$crud" :modifiesUrl="true" :showHeader="false" />
+      <x-backpack::datatable :controller="$controller" :crud="$crud" :modifiesUrl="true" :showHeading="false" />
 
     </div>
 
