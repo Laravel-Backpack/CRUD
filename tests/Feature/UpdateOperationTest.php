@@ -62,6 +62,27 @@ class UpdateOperationTest extends BaseDBCrudPanel
         $this->assertSame($originalName, User::find(2)->name);
     }
 
+    public function test_update_ignores_a_key_stored_in_the_fake_fields()
+    {
+        $originalName = User::find(2)->name;
+        User::find(1)->update(['extras' => json_encode(['id' => 2])]);
+
+        $this->put("{$this->testBaseUrl}/1", ['name' => 'updated'])->assertRedirect();
+
+        $this->assertSame($originalName, User::find(2)->name);
+        $this->assertSame('updated', User::find(1)->name);
+    }
+
+    public function test_delete_ignores_a_key_stored_in_the_fake_fields()
+    {
+        User::find(1)->update(['extras' => json_encode(['id' => 2])]);
+
+        $this->delete("{$this->testBaseUrl}/1")->assertOk();
+
+        $this->assertNull(User::find(1));
+        $this->assertNotNull(User::find(2));
+    }
+
     public function test_delete_ignores_a_key_named_after_the_entity()
     {
         $this->delete("{$this->testBaseUrl}/2", ['user' => 1])->assertForbidden();
