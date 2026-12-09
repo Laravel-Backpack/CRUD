@@ -2,9 +2,6 @@
 
 namespace Backpack\CRUD\Tests\Feature;
 
-use Backpack\Basset\BassetManager;
-use Backpack\Basset\Enums\StatusEnum;
-use Backpack\Basset\Facades\Basset;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Library\Widget;
 use Backpack\CRUD\CrudManager;
@@ -26,30 +23,6 @@ class ListOperationWidgetPositionTest extends BaseDBCrudPanel
             return Blade::render('<x-backpack::datatable :controller="$controller" />', [
                 'controller' => UserCrudController::class,
             ]);
-        });
-    }
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        // Rendering the page must not download CDN assets during this layout test.
-        Basset::swap(new class extends BassetManager
-        {
-            public function basset(string $asset, bool|string $output = true, array $attributes = []): StatusEnum
-            {
-                return StatusEnum::LOADED;
-            }
-
-            public function bassetBlock(string $asset, string $code, bool $output = true, bool $cache = true): StatusEnum
-            {
-                return StatusEnum::LOADED;
-            }
-
-            public function getUrl(string $asset): string
-            {
-                return '/test-asset';
-            }
         });
     }
 
