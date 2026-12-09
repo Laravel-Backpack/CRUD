@@ -9,7 +9,12 @@
 
   // if breadcrumbs aren't defined in the CrudController, use the default breadcrumbs
   $breadcrumbs = $breadcrumbs ?? $defaultBreadcrumbs;
+  $tableId = \Backpack\CRUD\app\View\Components\Datatable::tableIdFor($controller);
 @endphp
+
+@section('header')
+  @include('crud::components.datatable.header', ['crud' => $crud, 'tableId' => $tableId, 'headerContainerClass' => 'container-fluid'])
+@endsection
 
 @section('content')
   {{-- Default box --}}
@@ -18,7 +23,7 @@
     {{-- THE ACTUAL CONTENT --}}
     <div class="{{ $crud->getListContentClass() }}">
 
-      <x-backpack::datatable :controller="$controller" :crud="$crud" :modifiesUrl="true" />
+      <x-backpack::datatable :controller="$controller" :crud="$crud" :modifiesUrl="true" :showHeading="false" />
 
     </div>
 
