@@ -60,7 +60,15 @@ jobs:
             -   name: Allow legacy Laravel releases in the CI workspace
                 if: matrix.laravel == '^10.0' || matrix.laravel == '^11.0'
                 run: |
-                    composer config --json policy.advisories.ignore '{"laravel/framework":{"constraint":"10.50.5 || 11.57.2","on-audit":false,"reason":"Legacy compatibility tests only"}}'
+                    if [[ "${{ matrix.laravel }}" == "^10.0" ]]; then
+                        # Laravel 10 requires Carbon 2, which also has no unblocked release.
+                        composer config --json policy.advisories.ignore '{
+                            "laravel/framework": {"constraint":"10.50.5","on-audit":false},
+                            "nesbot/carbon": {"constraint":"2.73.0","on-audit":false}
+                        }'
+                    else
+                        composer config --json policy.advisories.ignore '{"laravel/framework":{"constraint":"11.57.2","on-audit":false}}'
+                    fi
             -   name: Install dependencies
                 run: |
                     composer require "laravel/framework:${{ matrix.laravel }}" "phpunit/phpunit:${{ matrix.phpunit }}" --no-interaction --no-update
@@ -69,4 +77,6 @@ jobs:
                     fi
                     composer update --prefer-${{ matrix.dependency-version }} --prefer-dist --no-interaction
             -   name: Execute tests
+                env:
+                    BCRYPT_ROUNDS: 4
                 run: composer test
