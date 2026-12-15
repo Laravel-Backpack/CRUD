@@ -107,7 +107,7 @@ class AuthenticateSession extends LaravelAuthenticateSession
      */
     protected function hashPasswordForCookie($passwordHash)
     {
-        $guard = $this->auth->guard(backpack_guard_name());
+        $guard = $this->guard();
 
         return method_exists($guard, 'hashPasswordForCookie')
             ? $guard->hashPasswordForCookie($passwordHash)
@@ -136,10 +136,10 @@ class AuthenticateSession extends LaravelAuthenticateSession
     /**
      * Get the guard instance that should be used by the middleware.
      *
-     * @return \Illuminate\Contracts\Auth\Factory|\Illuminate\Contracts\Auth\Guard
+     * @return \Illuminate\Contracts\Auth\StatefulGuard
      */
     protected function guard()
     {
-        return $this->auth;
+        return $this->auth->guard(backpack_guard_name());
     }
 }

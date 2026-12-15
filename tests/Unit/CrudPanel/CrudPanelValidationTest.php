@@ -18,6 +18,19 @@ use Illuminate\Http\UploadedFile;
  */
 class CrudPanelValidationTest extends \Backpack\CRUD\Tests\config\CrudPanel\BaseCrudPanel
 {
+    public function testSingleUploadValidatesTheFileSelectedForStorage()
+    {
+        $this->crudPanel->setModel(User::class);
+        $file = UploadedFile::fake()->create('document.pdf', 20);
+        $request = request()->create('users/', 'POST', ['document' => ''], [], ['document' => $file]);
+        $this->crudPanel->setRequest($request);
+        $validator = validator($request->all(), [
+            'document' => ValidUpload::field([])->file('file|max:10'),
+        ]);
+
+        $this->assertTrue($validator->errors()->has('document'));
+    }
+
     public function testItThrowsValidationExceptions()
     {
         $this->crudPanel->setModel(User::class);

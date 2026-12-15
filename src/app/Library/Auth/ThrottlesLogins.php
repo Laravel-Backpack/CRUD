@@ -90,7 +90,23 @@ trait ThrottlesLogins
      */
     protected function throttleKey(Request $request)
     {
-        return Str::lower($request->input($this->username())).'|'.$request->ip();
+        // Use the provider's identity so the limiter follows the same comparison
+        // rules as authentication, including the database's collation.
+        $guard = $this->guard();
+        $username = $request->input($this->username());
+        $cacheKey = __METHOD__.':'.hash('sha256', $username);
+
+        if (! $request->attributes->has($cacheKey)) {
+            $provider = method_exists($guard, 'getProvider') ? $guard->getProvider() : null;
+            $user = $provider?->retrieveByCredentials($this->credentials($request));
+            $identity = $user
+                ? 'user:'.$user->getAuthIdentifier()
+                : 'login:'.Str::lower($username);
+
+            $request->attributes->set($cacheKey, hash('sha256', $identity));
+        }
+
+        return 'backpack:'.backpack_guard_name().':'.$request->attributes->get($cacheKey).'|'.$request->ip();
     }
 
     /**

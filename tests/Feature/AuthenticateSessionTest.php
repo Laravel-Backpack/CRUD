@@ -24,7 +24,7 @@ class AuthenticateSessionTest extends BaseDBCrudPanel
 
     protected function defineRoutes($router)
     {
-        $router->get(config('backpack.base.route_prefix').'/authenticate-session', fn () => 'ok')
+        $router->get(config('backpack.base.route_prefix').'/authenticate-session', fn () => backpack_auth()->check() ? 'ok' : redirect(backpack_url('login')))
             ->middleware(['web', backpack_middleware()]);
     }
 
@@ -33,7 +33,8 @@ class AuthenticateSessionTest extends BaseDBCrudPanel
      */
     public function test_user_stays_authenticated_after_logging_in()
     {
-        $this->login();
+        $this->login()->assertRedirect(backpack_url('dashboard'));
+        $this->assertAuthenticatedAs(User::find(1), backpack_guard_name());
 
         $this->get(backpack_url('authenticate-session'))->assertOk();
     }
@@ -43,19 +44,19 @@ class AuthenticateSessionTest extends BaseDBCrudPanel
      */
     public function test_user_stays_authenticated_through_the_remember_me_cookie()
     {
-        // the middleware checks the "remember me" cookie of the default guard
-        config(['auth.defaults.guard' => backpack_guard_name()]);
+        $this->assertNotSame(config('auth.defaults.guard'), backpack_guard_name());
 
         $recaller = backpack_auth()->getRecallerName();
         $cookie = $this->login(['remember' => 1])->getCookie($recaller);
 
         // expire the session, so the user is authenticated by the "remember me" cookie
         $this->app['auth']->forgetGuards();
-        $this->flushSession();
+        $this->app['session']->invalidate();
 
         $this->withCookie($recaller, $cookie->getValue())
             ->get(backpack_url('authenticate-session'))
             ->assertOk();
+        $this->assertTrue(backpack_auth()->viaRemember());
     }
 
     /**
@@ -105,6 +106,35 @@ class AuthenticateSessionTest extends BaseDBCrudPanel
         $this->app['auth']->forgetGuards();
 
         $this->get(backpack_url('authenticate-session'))->assertRedirect(backpack_url('login'));
+    }
+
+    public function test_remembered_session_expires_when_the_backpack_password_changes()
+    {
+        $this->assertNotSame(config('auth.defaults.guard'), backpack_guard_name());
+        $recaller = backpack_auth()->getRecallerName();
+        $cookie = $this->login(['remember' => 1])->getCookie($recaller);
+        User::find(1)->update(['password' => Hash::make('changed-password')]);
+
+        $this->app['auth']->forgetGuards();
+        $this->app['session']->invalidate();
+        $this->withCookie($recaller, $cookie->getValue())
+            ->get(backpack_url('authenticate-session'))
+            ->assertRedirect(backpack_url('login'));
+        $this->assertGuest(backpack_guard_name());
+    }
+
+    public function test_session_checks_use_the_backpack_guard_when_it_is_not_the_default()
+    {
+        $middleware = new class(app('auth')) extends \Backpack\CRUD\app\Http\Middleware\AuthenticateSession
+        {
+            public function guard()
+            {
+                return parent::guard();
+            }
+        };
+
+        $this->assertNotSame(auth()->guard(), backpack_auth());
+        $this->assertSame(backpack_auth(), $middleware->guard());
     }
 
     private function login(array $data = [])

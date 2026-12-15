@@ -16,6 +16,12 @@ class ValidUpload extends BackpackCustomRule
      */
     public function validateRules(string $attribute, mixed $value): array
     {
+        // The uploader reads the file bag even when the merged input contains text.
+        $file = CrudPanelFacade::getRequest()->file($attribute);
+        if ($file instanceof UploadedFile) {
+            $value = $file;
+        }
+
         $entry = CrudPanelFacade::getCurrentEntry();
 
         // if the attribute is not set in the request, and an entry exists,
