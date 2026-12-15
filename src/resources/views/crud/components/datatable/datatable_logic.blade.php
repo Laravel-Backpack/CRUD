@@ -45,14 +45,15 @@ $backpack_alerts = \Alert::getMessages();
         proto._backpackNoBelowPatchApplied = true;
     })(window.jQuery);
 
+@include('crud::components.datatable.persistence')
+
 // Store the alerts in localStorage for this page
-let $oldAlerts = JSON.parse(localStorage.getItem('backpack_alerts'))
-    ? JSON.parse(localStorage.getItem('backpack_alerts')) : {};
+let $oldAlerts = readTableObject('backpack_alerts') || {};
 
 $newAlerts = @json($backpack_alerts);
 
 Object.entries($newAlerts).forEach(function(type) {
-    if(typeof $oldAlerts[type[0]] !== 'undefined') {
+    if (Array.isArray($oldAlerts[type[0]])) {
         type[1].forEach(function(msg) {
             $oldAlerts[type[0]].push(msg);
         });
@@ -62,7 +63,7 @@ Object.entries($newAlerts).forEach(function(type) {
 });
 
 // always store the alerts in localStorage for this page
-localStorage.setItem('backpack_alerts', JSON.stringify($oldAlerts));
+tableStorage('backpack_alerts', JSON.stringify($oldAlerts));
 
 // Initialize the global crud object if it doesn't exist
 window.crud = window.crud || {};
@@ -148,9 +149,14 @@ window.crud.defaultTableConfig = {
             }
             newUrl = params_arr.length ? tmpUrl + "?" + params_arr.join("&") : tmpUrl;
         }
-        window.history.pushState({}, '', newUrl);
+        // Do not leave the temporary restoration URL in the Back button history.
+        if (new URLSearchParams(location.search).has('persistent-table')) {
+            window.history.replaceState({}, '', newUrl);
+        } else {
+            window.history.pushState({}, '', newUrl);
+        }
         if (this.persistentTable) {
-            localStorage.setItem(this.persistentTableSlug + '_list_url', newUrl);
+            tableStorage(this.persistentTableSlug + '_list_url', newUrl);
         }
     }
 };
@@ -261,56 +267,10 @@ window.crud.initializeTable = function(tableId, customConfig = {}) {
         Object.assign(config, customConfig);
     }
     
-    // Check for persistent table redirect
-    if (config.persistentTable) {
-        const savedListUrl = localStorage.getItem(`${config.persistentTableSlug}_list_url`);
-        
-        // Check if saved url has any parameter or is empty after clearing filters
-        if (savedListUrl && savedListUrl.indexOf('?') >= 1) {
-            const isOurOwnPersistenceRedirect = window.location.search.indexOf('persistent-table=true') >= 1;
-            const currentUrlHasParams = window.location.search.length > 1;
+    const persistence = createTablePersistence(tableElement, config);
+    config.resetPersistence = persistence.reset;
+    if (config.persistentTable && persistence.restoreUrl()) return;
 
-            if (isOurOwnPersistenceRedirect) {
-                // This is the result of our own redirect, nothing to do
-            } else if (currentUrlHasParams) {
-                localStorage.setItem(`${config.persistentTableSlug}_list_url`, window.location.href);
-            } else {
-                // No params in current URL — restore the persistent state
-                const persistentUrl = savedListUrl + '&persistent-table=true';
-                
-                if (config.persistentTableDuration) {
-                    const savedListUrlTime = localStorage.getItem(`${config.persistentTableSlug}_list_url_time`);
-                    
-                    if (savedListUrlTime) {
-                        const currentDate = new Date();
-                        const savedTime = new Date(parseInt(savedListUrlTime));
-                        savedTime.setMinutes(savedTime.getMinutes() + config.persistentTableDuration);
-                        
-                        if (savedTime > currentDate) {
-                            window.location.href = persistentUrl;
-                        }
-                    }
-                } else {
-                    window.location.href = persistentUrl;
-                }
-            }
-        }
-    }
-    
-    // Check cached datatables info
-    const dtCachedInfoKey = `DataTables_${tableId}_/${config.urlStart}`;
-    const dtCachedInfo = JSON.parse(localStorage.getItem(dtCachedInfoKey)) || [];
-    const dtStoredPageLength = parseInt(localStorage.getItem(`${dtCachedInfoKey}_pageLength`));
-    
-    // Clear cache if page lengths don't match
-    if (!dtStoredPageLength && dtCachedInfo.length !== 0 && dtCachedInfo.length !== config.defaultPageLength) {
-        localStorage.removeItem(dtCachedInfoKey);
-    }
-    
-    if (dtCachedInfo.length !== 0 && config.pageLengthMenu[0].indexOf(dtCachedInfo.length) === -1) {
-        localStorage.removeItem(dtCachedInfoKey);
-    }
-    
     // Create DataTable configuration
     const initialFixedHeaderOffset = calculateStickyHeaderOffset(tableElement);
     const dataTableConfig = {
@@ -479,34 +439,10 @@ window.crud.initializeTable = function(tableId, customConfig = {}) {
         };
     }
     
-    // Add persistent table settings if needed
     if (config.persistentTable) {
-        dataTableConfig.stateSave = true;
-        dataTableConfig.stateSaveParams = function(settings, data) {
-            localStorage.setItem(`${config.persistentTableSlug}_list_url_time`, data.time);
-        };
-        
-        if (config.persistentTableDuration) {
-            dataTableConfig.stateLoadParams = function(settings, data) {
-                var savedTime = new Date(data.time);
-                var currentDate = new Date();
-
-                savedTime.setMinutes(savedTime.getMinutes() + config.persistentTableDuration);
-
-                // If the save time has expired, force datatables to clear localStorage
-                if (savedTime < currentDate) {
-                    if (localStorage.getItem(`${config.persistentTableSlug}_list_url`)) {
-                        localStorage.removeItem(`${config.persistentTableSlug}_list_url`);
-                    }
-                    if (localStorage.getItem(`${config.persistentTableSlug}_list_url_time`)) {
-                        localStorage.removeItem(`${config.persistentTableSlug}_list_url_time`);
-                    }
-                    return false;
-                }
-            };
-        }
+        Object.assign(dataTableConfig, persistence.options);
     }
-    
+
     // Configure export buttons if present
     if (config.exportButtons) {
         dataTableConfig.layout.bottom.buttons = window.crud.exportButtonsConfig;
@@ -516,6 +452,7 @@ window.crud.initializeTable = function(tableId, customConfig = {}) {
     // Configure ajax for server-side processing
     if (config.urlStart) {
         const currentParams = new URLSearchParams(window.location.search);
+        currentParams.delete('persistent-table');
         const searchParams = currentParams.toString() ? '?' + currentParams.toString() : '';
         
         // Configure the ajax URL and data
@@ -547,6 +484,12 @@ window.crud.initializeTable = function(tableId, customConfig = {}) {
     // the processing indicator (loading overlay) is placed by DataTables right next to its own table,
     // and common.css makes it cover just that table, so there's nothing to move or resize here
     dataTableConfig.initComplete = function(settings, json) {
+        // A saved page can disappear while the user is away. Only retry on the initial draw.
+        if (persistence.state?.start > 0 && json?.data?.length === 0) {
+            const api = this.api();
+            queueMicrotask(() => api.page('first').draw('page'));
+        }
+
         if (typeof window.crud.initCompleteCallback === 'function') {
             window.crud.initCompleteCallback.call(this, settings, json);
         }
@@ -573,28 +516,9 @@ window.crud.initializeTable = function(tableId, customConfig = {}) {
         const headerCells = Array.from(tableElement.querySelectorAll(':scope > thead > tr > th'));
         const visibility = headerCells.map(th => th.getAttribute('data-visible') !== 'false');
 
-        try {
-            let raw = localStorage.getItem(`DataTables_${tableId}_/${config.urlStart}`);
-            if (!raw) {
-                for (let i = 0; i < localStorage.length; i++) {
-                    const k = localStorage.key(i);
-                    if (k && k.startsWith(`DataTables_${tableId}_`)) {
-                        raw = localStorage.getItem(k);
-                        if (raw) break;
-                    }
-                }
-            }
-            if (raw) {
-                const state = JSON.parse(raw);
-                if (state && Array.isArray(state.columns)) {
-                    state.columns.forEach((col, i) => {
-                        if (i < visibility.length && col && col.visible === false) {
-                            visibility[i] = false;
-                        }
-                    });
-                }
-            }
-        } catch (e) { /* noop */ }
+        persistence.state?.columns.forEach((column, i) => {
+            visibility[i] = column.visible;
+        });
 
         for (let i = 0; i < visibility.length; i++) {
             if (visibility[i]) {
@@ -603,6 +527,17 @@ window.crud.initializeTable = function(tableId, customConfig = {}) {
             }
         }
     })();
+
+    // Listen before the first request. DataTables 2 fires dt-error instead of error.
+    $.fn.dataTable.ext.errMode = 'none';
+    $(`#${tableId}`).on('dt-error.dt', function(e, settings, techNote, message) {
+        var errorTitle = config.language.ajax_error_title || 'Error';
+        var errorText = config.language.ajax_error_text || 'Something went wrong with the AJAX request.';
+        new Noty({
+            type: "error",
+            text: "<strong>" + errorTitle + "</strong><br>" + errorText
+        }).show();
+    });
 
     // Initialize the DataTable with the config
     const dtInstance = $('#'+tableId).DataTable(dataTableConfig);
@@ -706,22 +641,7 @@ function setupTableUI(tableId, config) {
         var crudTableResetButton = `<a href="${config.urlStart}" class="ml-1 ms-1" id="${tableId}_reset_button">${resetLabel}</a>`;
         $(`#datatable_info_stack_${tableId}`).append(crudTableResetButton);
 
-        // when clicking in reset button we clear the localStorage for datatables
-        $(`#${tableId}_reset_button`).on('click', function() {
-            // Clear the filters
-            if (localStorage.getItem(`${config.persistentTableSlug}_list_url`)) {
-                localStorage.removeItem(`${config.persistentTableSlug}_list_url`);
-            }
-            if (localStorage.getItem(`${config.persistentTableSlug}_list_url_time`)) {
-                localStorage.removeItem(`${config.persistentTableSlug}_list_url_time`);
-            }
-
-            // Clear ALL DataTables localStorage keys for this table
-            // Fixes key mismatch where DataTables 2.x uses pathname-based keys
-            Object.keys(localStorage)
-              .filter(key => key.startsWith(`DataTables_${tableId}`))
-              .forEach(key => localStorage.removeItem(key));
-        });
+        $(`#${tableId}_reset_button`).on('click', config.resetPersistence);
     }
 
     if (config.exportButtons && window.crud.exportButtonsConfig) {
@@ -910,24 +830,8 @@ function setupTableEvents(tableId, config) {
     }
     window.crud.tables[tableId].__updateFirstColButtonsHint = updateFirstColButtonsHint;
 
-    // override ajax error message
-    $.fn.dataTable.ext.errMode = 'none';
-    $(`#${tableId}`).on('error.dt', function(e, settings, techNote, message) {
-        var errorTitle = config.language.ajax_error_title || 'Error';
-        var errorText = config.language.ajax_error_text || 'Something went wrong with the AJAX request.';
-        new Noty({
-            type: "error",
-            text: "<strong>" + errorTitle + "</strong><br>" + errorText
-        }).show();
-    });
-
-    // when changing page length in datatables, save it into localStorage
-    $(`#${tableId}`).on('length.dt', function(e, settings, len) {
-        localStorage.setItem(`DataTables_${tableId}_/${config.urlStart}_pageLength`, len);
-    });
-
     $(`#${tableId}`).on('page.dt', function() {
-        localStorage.setItem('page_changed', true);
+        tableStorage('page_changed', true);
     });
 
     // on DataTable draw event run all functions in the queue
