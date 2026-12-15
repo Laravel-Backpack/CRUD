@@ -54,6 +54,8 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "Backpack\\CRUD\\Tests\\Config\\Database\\Seeds\\": "tests/config/database/seeds",
+            "Backpack\\CRUD\\Tests\\Config\\": "tests/config",
             "Backpack\\CRUD\\Tests\\": "tests"
         },
         "files": ["src/helpers.php"],
