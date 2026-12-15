@@ -19,6 +19,12 @@ abstract class BaseTestClass extends TestCase
      */
     protected function setUp(): void
     {
+        // PHP 8.6 deprecates Laravel 12's session handler declaration. Let PHPUnit
+        // report it before Laravel installs its exception handler for HTTP requests.
+        if (PHP_VERSION_ID >= 80600 && version_compare(\Illuminate\Foundation\Application::VERSION, '13.0.0', '<')) {
+            class_exists(\Illuminate\Session\ArraySessionHandler::class);
+        }
+
         parent::setUp();
 
         Route::group([

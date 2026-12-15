@@ -33,7 +33,8 @@ class AuthenticateSessionTest extends BaseDBCrudPanel
      */
     public function test_user_stays_authenticated_after_logging_in()
     {
-        $this->login();
+        $this->login()->assertRedirect(backpack_url('dashboard'));
+        $this->assertAuthenticatedAs(User::find(1), backpack_guard_name());
 
         $this->get(backpack_url('authenticate-session'))->assertOk();
     }
