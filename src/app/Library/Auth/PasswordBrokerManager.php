@@ -4,6 +4,7 @@ namespace Backpack\CRUD\app\Library\Auth;
 
 use Backpack\CRUD\app\Library\Auth\PasswordBroker as BackpackPasswordBroker;
 use Illuminate\Auth\Passwords\PasswordBrokerManager as OriginalPasswordBrokerManager;
+use Illuminate\Support\Timebox;
 use InvalidArgumentException;
 
 /**
@@ -27,12 +28,17 @@ class PasswordBrokerManager extends OriginalPasswordBrokerManager
             throw new InvalidArgumentException("Password resetter [{$name}] is not defined.");
         }
 
-        // The password broker uses a token repository to validate tokens and send user
-        // password e-mails, as well as validating that password reset process as an
-        // aggregate service of sorts providing a convenient interface for resets.
+        // Older Laravel brokers do not accept timebox constructor arguments.
+        $options = [];
+        if (property_exists(BackpackPasswordBroker::class, 'timeboxDuration')) {
+            $options['timebox'] = $this->app->make(Timebox::class);
+            $options['timeboxDuration'] = $this->app['config']->get('auth.timebox_duration', 200000);
+        }
+
         return new BackpackPasswordBroker(
             $this->createTokenRepository($config),
-            $this->app['auth']->createUserProvider($config['provider'] ?? null)
+            $this->app['auth']->createUserProvider($config['provider'] ?? null),
+            ...$options
         );
     }
 }

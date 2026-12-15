@@ -5,6 +5,7 @@ namespace Backpack\CRUD\app\Library\Auth;
 use Backpack\CRUD\app\Notifications\ResetPasswordNotification;
 use Closure;
 use Illuminate\Auth\Passwords\PasswordBroker as OriginalPasswordBroker;
+use Illuminate\Support\Timebox;
 
 /**
  * Overwrite of Illuminate\Auth\Passwords\PasswordBroker in order to send
@@ -22,25 +23,21 @@ class PasswordBroker extends OriginalPasswordBroker
      */
     public function sendResetLink(array $credentials, ?Closure $callback = null)
     {
-        // First we will check to see if we found a user at the given credentials and
-        // if we did not we will redirect back to this current URI with a piece of
-        // "flash" data in the session to indicate to the developers the errors.
-        $user = $this->getUser($credentials);
+        // Leave token throttling and timeboxing to Laravel. Only the notification is custom.
+        $notify = function ($user, $token) {
+            $user->notify(new ResetPasswordNotification($token, $user->email));
 
-        if (is_null($user)) {
-            return static::INVALID_USER;
+            return static::RESET_LINK_SENT;
+        };
+
+        if (isset($this->timebox)) {
+            return parent::sendResetLink($credentials, $notify);
         }
 
-        if (method_exists($this->tokens, 'recentlyCreatedToken') &&
-            $this->tokens->recentlyCreatedToken($user)) {
-            return static::RESET_THROTTLED;
-        }
-
-        // Once we have the reset token, we are ready to send the message out to this
-        // user with a link to reset their password. We will then redirect back to
-        // the current URI having nothing set in the session to indicate errors.
-        $user->notify(new ResetPasswordNotification($this->tokens->create($user), $user->email));
-
-        return static::RESET_LINK_SENT;
+        // Older Laravel brokers do not provide a timebox.
+        return app(Timebox::class)->call(
+            fn () => parent::sendResetLink($credentials, $notify),
+            config('auth.timebox_duration', 200000)
+        );
     }
 }
