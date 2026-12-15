@@ -225,6 +225,7 @@ class CrudPanelSearchTest extends \Backpack\CRUD\Tests\config\CrudPanel\BaseCrud
             'name' => 'name',
             'type' => 'text',
             'tableColumn' => true,
+            'orderable' => true,
             'orderLogic' => function ($query, $column, $searchTerm) {
                 $query->orderBy('name', 'asc');
             },
@@ -244,6 +245,7 @@ class CrudPanelSearchTest extends \Backpack\CRUD\Tests\config\CrudPanel\BaseCrud
             'name' => 'name',
             'type' => 'text',
             'tableColumn' => true,
+            'orderable' => true,
             'orderLogic' => function ($query, $column, $searchTerm) {
                 $query->orderBy('id', 'asc');
             },
@@ -257,12 +259,28 @@ class CrudPanelSearchTest extends \Backpack\CRUD\Tests\config\CrudPanel\BaseCrud
         $this->assertEquals('select * from "users" order by "id" asc', $this->crudPanel->query->toRawSql());
     }
 
+    public function testOnlyOrderableColumnsCanReplaceTheConfiguredOrder()
+    {
+        $this->crudPanel->addColumn(['name' => 'email', 'tableColumn' => true, 'orderable' => false]);
+        $this->crudPanel->addColumn(['name' => 'name', 'tableColumn' => true, 'orderable' => true]);
+        $this->setupUserCreateRequest();
+        $this->crudPanel->query->orderBy('id', 'asc');
+        $this->crudPanel->getRequest()->merge(['order' => [['column' => 0, 'dir' => 'desc']]]);
+        $this->crudPanel->applyDatatableOrder();
+        $this->assertSame([['column' => 'id', 'direction' => 'asc']], $this->crudPanel->query->getQuery()->orders);
+
+        $this->crudPanel->getRequest()->merge(['order' => [['column' => 0, 'dir' => 'desc'], ['column' => 1, 'dir' => 'asc']]]);
+        $this->crudPanel->applyDatatableOrder();
+        $this->assertSame(['name', 'id'], array_column($this->crudPanel->query->getQuery()->orders, 'column'));
+    }
+
     public function testItCanApplyDatatableOrderFromRequest()
     {
         $this->crudPanel->addColumn([
             'name' => 'name',
             'type' => 'test',
             'tableColumn' => true,
+            'orderable' => true,
         ]);
         $this->setupUserCreateRequest();
         $this->crudPanel->getRequest()->merge(['order' => [['column' => 0, 'dir' => 'asc']]]);
@@ -280,6 +298,7 @@ class CrudPanelSearchTest extends \Backpack\CRUD\Tests\config\CrudPanel\BaseCrud
             'name' => 'json',
             'type' => 'json',
             'tableColumn' => true,
+            'orderable' => true,
         ]);
         $this->setupUserCreateRequest();
         $this->crudPanel->getRequest()->merge(['order' => [['column' => 0, 'dir' => 'asc']]]);
@@ -297,6 +316,7 @@ class CrudPanelSearchTest extends \Backpack\CRUD\Tests\config\CrudPanel\BaseCrud
             'name' => 'name',
             'type' => 'text',
             'tableColumn' => true,
+            'orderable' => true,
         ]);
         $this->setupUserCreateRequest();
         $this->crudPanel->getRequest()->merge(['order' => [['column' => 0, 'dir' => 'asc']]]);
