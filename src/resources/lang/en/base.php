@@ -31,6 +31,7 @@ return [
     'remember_me' => 'Remember me',
     'forgot_your_password' => 'Forgot Your Password?',
     'reset_password' => 'Reset Password',
+    'reset_link_sent' => 'If an account exists for that email address, we have emailed a password reset link to it.',
     'send_reset_link' => 'Send Password Reset Link',
     'click_here_to_reset' => 'Click here to reset your password',
     'change_password' => 'Change Password',

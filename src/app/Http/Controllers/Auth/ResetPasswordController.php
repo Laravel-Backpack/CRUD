@@ -97,10 +97,12 @@ class ResetPasswordController extends Controller
             }
         );
 
-        // We should attempt to log out all other devices, which will change the
-        // password_hash for this user, in case Backpack's AuthenticateSession
-        // middleware is being used.
-        backpack_auth()->logoutOtherDevices($request->input('password'));
+        if ($response === Password::PASSWORD_RESET) {
+            // Logging out other devices rehashes the password after login. Let
+            // AuthenticateSession initialise this session with the new hash.
+            backpack_auth()->logoutOtherDevices($request->input('password'));
+            $request->session()->forget('password_hash_'.backpack_guard_name());
+        }
 
         // If the password was successfully reset, we will redirect the user back to
         // the application's home authenticated view. If there is an error we can

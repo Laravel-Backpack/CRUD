@@ -7,6 +7,7 @@ use Backpack\CRUD\app\Library\Validation\Rules\Support\HasFiles;
 use Closure;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 
 class ValidUpload extends BackpackCustomRule
@@ -25,7 +26,11 @@ class ValidUpload extends BackpackCustomRule
     {
         $entry = CrudPanelFacade::getCurrentEntry();
 
-        if (! array_key_exists($attribute, $this->data) && $entry) {
+        // The uploader reads the file bag even when the merged input contains text.
+        $file = CrudPanelFacade::getRequest()->file($attribute);
+        if ($file instanceof UploadedFile) {
+            $value = $file;
+        } elseif (! array_key_exists($attribute, $this->data) && $entry) {
             return;
         }
 
