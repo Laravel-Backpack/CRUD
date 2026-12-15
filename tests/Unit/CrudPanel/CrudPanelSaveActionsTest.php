@@ -212,6 +212,19 @@ class CrudPanelSaveActionsTest extends \Backpack\CRUD\Tests\config\CrudPanel\Bas
         $this->assertEquals('save_action_one', session()->get('create.saveAction'));
     }
 
+    public function testSaveAndBackRestrictsReferrersToTheApplication()
+    {
+        $this->setupDefaultSaveActionsOnCrudPanel();
+        $this->crudPanel->setRoute('admin/users');
+        $request = $this->crudPanel->getRequest();
+        $request->merge(['_save_action' => 'save_and_back', '_http_referrer' => 'https://external.invalid/']);
+
+        $this->assertSame(url('admin/users'), $this->crudPanel->performSaveAction()->getTargetUrl());
+
+        $request->merge(['_http_referrer' => url('admin/users?page=2')]);
+        $this->assertSame(url('admin/users?page=2'), $this->crudPanel->performSaveAction()->getTargetUrl());
+    }
+
     public function testItCanPerformTheSaveActionAndReturnTheRedirect()
     {
         $this->setupDefaultSaveActionsOnCrudPanel();
