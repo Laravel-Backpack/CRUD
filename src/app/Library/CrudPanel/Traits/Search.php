@@ -101,12 +101,22 @@ trait Search
     public function applyDatatableOrder()
     {
         if ($this->getRequest()->input('order')) {
-            // clear any past orderBy rules
-            $this->query->getQuery()->orders = null;
+            $ordered = false;
+
             foreach ((array) $this->getRequest()->input('order') as $order) {
                 $column_number = (int) $order['column'];
                 $column_direction = (strtolower((string) $order['dir']) == 'asc' ? 'ASC' : 'DESC');
                 $column = $this->findColumnById($column_number);
+
+                if (empty($column['orderable'])) {
+                    continue;
+                }
+
+                // Preserve the configured order when no requested column is sortable.
+                if (! $ordered) {
+                    $this->query->reorder();
+                    $ordered = true;
+                }
 
                 if ($column['tableColumn'] && ! isset($column['orderLogic'])) {
                     if (method_exists($this->model, 'translationEnabled') &&
