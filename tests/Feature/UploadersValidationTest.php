@@ -423,6 +423,30 @@ class UploadersValidationTest extends BaseDBCrudPanel
         ]);
     }
 
+    public function test_single_upload_checks_type_before_storing_any_files()
+    {
+        $response = $this->sendFormWithFiles('POST', $this->testBaseUrl, ['upload' => ''], [], [
+            'upload' => $this->getUploadedFile('avatar1.pdf', 'application/pdf'),
+            'upload_multiple' => $this->getUploadedFiles(['avatar2.jpg', 'avatar3.jpg']),
+        ]);
+
+        $response->assertSessionHasErrors('upload');
+        $this->assertDatabaseCount('uploaders', 0);
+        $this->assertSame([], Storage::disk('uploaders')->allFiles());
+    }
+
+    public function test_oversized_replacement_preserves_the_original_file()
+    {
+        self::initUploaderWithFiles();
+        $response = $this->sendFormWithFiles('PUT', $this->testBaseUrl.'/1', ['id' => 1, 'upload' => 'avatar1.jpg'], [], [
+            'upload' => UploadedFile::fake()->create('replacement.jpg', 101, 'image/jpeg'),
+        ]);
+
+        $response->assertSessionHasErrors('upload');
+        $this->assertDatabaseHas('uploaders', ['id' => 1, 'upload' => 'avatar1.jpg']);
+        Storage::disk('uploaders')->assertExists('avatar1.jpg')->assertMissing('replacement.jpg');
+    }
+
     public function test_it_validates_multiple_files_sent_together_with_the_hidden_input()
     {
         $response = $this->sendFormWithFiles('POST', $this->testBaseUrl, ['upload_multiple' => ['']], [], [
