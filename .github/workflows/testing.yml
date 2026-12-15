@@ -45,29 +45,38 @@ jobs:
             -   name: Checkout code
                 uses: actions/checkout@v4
 
-            -   name: Install SQLite 3
-                run: |
-                    sudo apt-get update
-                    sudo apt-get install sqlite3
             -   name: Setup PHP
                 uses: shivammathur/setup-php@v2
                 with:
                     php-version: ${{ matrix.php }}
-                    extensions: curl, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, iconv
+                    extensions: curl, mbstring, zip, pcntl, pdo, sqlite3, pdo_sqlite, iconv
                     coverage: none
             -   name: Cache dependencies
                 uses: actions/cache@v4
                 with:
                     path: ~/.composer/cache/files
                     key: dependencies-${{ matrix.dependency-version }}-laravel-${{ matrix.laravel }}-php-${{ matrix.php }}-phpunit-${{ matrix.phpunit }}-composer-${{ hashFiles('composer.json') }}
+            # Keep audits reporting these EOL releases. This exception is only for CI.
+            -   name: Allow legacy Laravel releases in the CI workspace
+                if: matrix.laravel == '^10.0' || matrix.laravel == '^11.0'
+                run: |
+                    if [[ "${{ matrix.laravel }}" == "^10.0" ]]; then
+                        # Laravel 10 requires Carbon 2, which also has no unblocked release.
+                        composer config --json policy.advisories.ignore '{
+                            "laravel/framework": {"constraint":"10.50.5","on-audit":false},
+                            "nesbot/carbon": {"constraint":"2.73.0","on-audit":false}
+                        }'
+                    else
+                        composer config --json policy.advisories.ignore '{"laravel/framework":{"constraint":"11.57.2","on-audit":false}}'
+                    fi
             -   name: Install dependencies
                 run: |
                     composer require "laravel/framework:${{ matrix.laravel }}" "phpunit/phpunit:${{ matrix.phpunit }}" --no-interaction --no-update
+                    if [[ "${{ matrix.laravel }}" == "^10.0" ]]; then
+                        composer require "doctrine/dbal:${{ matrix.dbal }}" --no-interaction --no-update
+                    fi
                     composer update --prefer-${{ matrix.dependency-version }} --prefer-dist --no-interaction
-            -   name: "Install dbal"
-                if: ${{ matrix.laravel }} == 10
-                run: composer require "doctrine/dbal:${{ matrix.dbal }}" --no-interaction --no-update
-            -   name: "Update dependencies"
-                run: composer update --prefer-${{ matrix.dependency-version }} --prefer-dist --no-interaction
             -   name: Execute tests
+                env:
+                    BCRYPT_ROUNDS: 4
                 run: composer test
