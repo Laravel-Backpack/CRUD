@@ -19,6 +19,14 @@ trait HasFakeFields
      */
     public function addFakes($columns = ['extras'])
     {
+        // fake fields must not replace the primary key, the fake columns or the attributes the model has a value for.
+        // empty attributes can still be faked, for fake fields that are named like an existing (unused) column.
+        $realAttributes = array_merge(
+            array_keys(array_filter($this->getRawOriginal(), fn ($value) => $value !== null)),
+            [$this->getKeyName()],
+            (array) $columns
+        );
+
         foreach ($columns as $key => $column) {
             if (! isset($this->attributes[$column])) {
                 continue;
@@ -32,6 +40,10 @@ trait HasFakeFields
 
             if (is_array($column_contents) || is_object($column_contents) || $column_contents instanceof Traversable) {
                 foreach ($column_contents as $fake_field_name => $fake_field_value) {
+                    if (in_array((string) $fake_field_name, $realAttributes, true)) {
+                        continue;
+                    }
+
                     $this->setAttribute($fake_field_name, $fake_field_value);
                 }
             }

@@ -100,6 +100,34 @@ class CrudTraitFakeFieldsTest extends BaseCrudTrait
         $this->assertEquals($this->fake_object->fake_object_second, $this->model->fake_object_second);
     }
 
+    public function testFakesDoNotReplaceTheModelAttributes()
+    {
+        $model = (new FakeColumnsModel())->newFromBuilder([
+            'id' => 1,
+            'name' => 'original name',
+            'empty_column' => null,
+            'extras' => json_encode(['id' => 2, 'name' => 'fake name', 'extras' => 'fake extras', 'extras_first' => 'Extras first', 'empty_column' => 'faked']),
+            'fake_object' => json_encode(['id' => 3, 'fake_object_first' => 'fake_object first']),
+        ])->withFakes();
+
+        $this->assertSame(1, $model->getKey());
+        $this->assertSame('original name', $model->name);
+        $this->assertSame(2, json_decode($model->extras, true)['id']);
+        $this->assertSame('Extras first', $model->extras_first);
+        $this->assertSame('faked', $model->empty_column);
+        $this->assertSame('fake_object first', $model->fake_object_first);
+    }
+
+    public function testFakesDoNotReplaceTheKeyOfANewModel()
+    {
+        $model = new FakeColumnsModel();
+        $model->extras = json_encode(['id' => 2, 'extras_first' => 'Extras first']);
+        $model = $model->withFakes();
+
+        $this->assertNull($model->getKey());
+        $this->assertSame('Extras first', $model->extras_first);
+    }
+
     public function testFakeAssocArrayGetsFaked()
     {
         $this->assertEquals($this->fake_assoc_array, $this->model->fake_assoc_array);
