@@ -15,7 +15,7 @@ return [
     // if not, a horizontal scrollbar will be shown instead
     'responsiveTable' => true,
 
-    // stores pagination and filters in localStorage for two hours
+    // store pagination, search, ordering and filters in localStorage
     // whenever the user tries to see that page, backpack loads the previous pagination and filtration
     'persistentTable' => true,
 
@@ -30,7 +30,7 @@ return [
 
     // the time the table will be persisted in minutes
     // after this the table info is cleared from localStorage.
-    // use false to never force localStorage clear. (default)
+    // use false for no time limit. Incompatible state is still discarded.
     // keep in mind: User can clear their localStorage whenever they want.
     'persistentTableDuration' => false,
 
