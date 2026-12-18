@@ -556,6 +556,11 @@ trait Validation
             return $rules;
         }
 
-        return explode('|', $rules);
+        if (is_string($rules)) {
+            return explode('|', $rules);
+        }
+
+        // rule objects (e.g. Rule::when(), Rule::unique()) and closures
+        return [$rules];
     }
 }

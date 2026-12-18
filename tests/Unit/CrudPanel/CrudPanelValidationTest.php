@@ -4,6 +4,7 @@ namespace Backpack\CRUD\Tests\Unit\CrudPanel;
 
 use Backpack\CRUD\app\Library\Validation\Rules\ValidUpload;
 use Backpack\CRUD\app\Library\Validation\Rules\ValidUploadMultiple;
+use Backpack\CRUD\Tests\config\Http\Requests\ConditionalRulesRequest;
 use Backpack\CRUD\Tests\config\Http\Requests\UserRequest;
 use Backpack\CRUD\Tests\config\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -424,5 +425,47 @@ class CrudPanelValidationTest extends \Backpack\CRUD\Tests\config\CrudPanel\Base
         $this->expectException(\Illuminate\Validation\ValidationException::class);
 
         $this->crudPanel->validateRequest();
+    }
+
+    public function testItValidatesFormRequestWithConditionalRules()
+    {
+        $this->crudPanel->setModel(User::class);
+        $this->crudPanel->setValidation(ConditionalRulesRequest::class);
+
+        $request = request()->create('users/', 'POST', [
+            'name' => 'test name',
+        ]);
+
+        $this->app->instance('request', $request);
+        $this->crudPanel->setRequest($request);
+
+        $this->assertInstanceOf(ConditionalRulesRequest::class, $this->crudPanel->validateRequest());
+    }
+
+    public function testItMergesFieldValidationWithConditionalRulesOfRequest()
+    {
+        $this->crudPanel->setModel(User::class);
+        $this->crudPanel->setValidation(ConditionalRulesRequest::class);
+        $this->crudPanel->setValidation([
+            'email' => 'required',
+        ]);
+
+        $request = request()->create('users/', 'POST', [
+            'name' => 'te',
+            'email' => 'test@test.com',
+        ]);
+
+        $request->setRouteResolver(function () use ($request) {
+            return (new Route('POST', 'users', ['Backpack\CRUD\Tests\Config\Http\Controllers\UserCrudController', 'create']))->bind($request);
+        });
+
+        $this->crudPanel->setRequest($request);
+
+        try {
+            $this->crudPanel->validateRequest();
+            $this->fail('The conditional rules of the form request should have been applied.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertArrayHasKey('name', $e->errors());
+        }
     }
 }
