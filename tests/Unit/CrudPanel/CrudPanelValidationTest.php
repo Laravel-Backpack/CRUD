@@ -375,6 +375,34 @@ class CrudPanelValidationTest extends \Backpack\CRUD\Tests\config\CrudPanel\Base
         }
     }
 
+    public function testItValidatesNestedMultipleUploadsWhenTheHiddenInputHoldsTheSelectedFileNames()
+    {
+        $this->crudPanel->setModel(User::class);
+        $this->crudPanel->addField([
+            'name' => 'gallery',
+            'type' => 'repeatable',
+            'subfields' => [['name' => 'images', 'type' => 'upload_multiple']],
+        ]);
+        $this->crudPanel->setValidation([
+            'gallery.*.images' => ValidUploadMultiple::field(['required', 'min:2'])->file('file|mimes:pdf'),
+        ]);
+
+        // the field's JS writes the selected file names into the hidden input,
+        // so a non-empty text and the first file share the same key
+        $selectedFiles = json_encode([['name' => 'test1.pdf'], ['name' => 'test2.pdf']]);
+
+        $request = request()->create('users/', 'POST', ['gallery' => [['images' => [$selectedFiles]]]], [], [
+            'gallery' => [['images' => [
+                UploadedFile::fake()->create('test1.pdf', 10),
+                UploadedFile::fake()->create('test2.pdf', 10),
+            ]]],
+        ]);
+
+        $this->crudPanel->setRequest($request);
+
+        $this->assertSame($request, $this->crudPanel->validateRequest());
+    }
+
     public function testItValidatesNestedRulesAgainstJsonEncodedInputs()
     {
         $this->crudPanel->setModel(User::class);

@@ -4,6 +4,8 @@ namespace Backpack\CRUD\app\Library\CrudPanel\Traits;
 
 use Backpack\CRUD\app\Library\Validation\Rules\BackpackCustomRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -130,6 +132,8 @@ trait Validation
      */
     public function validateRequest()
     {
+        $this->removeUploadMultipleTextThatCollidesWithFiles();
+
         $formRequest = $this->getFormRequest();
 
         $rules = $this->getOperationSetting('validationRules') ?? [];
@@ -165,6 +169,66 @@ trait Validation
         $this->validateJsonEncodedInputs($request, $rules, $messages, $attributes);
 
         return $request;
+    }
+
+    /**
+     * The `upload_multiple` field sends a hidden text input with the same name as its file input,
+     * and its JS writes the selected file names into it. So the first file and that text share
+     * a key. Laravel 12.78 and 13.49 fail validation with "failed to upload" whenever a non-empty
+     * input shares a key with an uploaded file. Only the files matter to us, so blank the text.
+     */
+    private function removeUploadMultipleTextThatCollidesWithFiles(): void
+    {
+        $keys = [];
+
+        foreach ($this->fields() as $field) {
+            if (! is_string($field['name'] ?? null)) {
+                continue;
+            }
+
+            if (($field['type'] ?? null) === 'upload_multiple') {
+                $keys[] = [$field['name'], null];
+            }
+
+            foreach ($field['subfields'] ?? [] as $subfield) {
+                if (($subfield['type'] ?? null) === 'upload_multiple' && is_string($subfield['name'] ?? null)) {
+                    $keys[] = [$field['name'], $subfield['name']];
+                }
+            }
+        }
+
+        if (empty($keys)) {
+            return;
+        }
+
+        $requests = [];
+        foreach ([$this->getRequest(), app('request')] as $request) {
+            $requests[spl_object_id($request)] = $request;
+        }
+
+        foreach ($requests as $request) {
+            $input = $request->request->all();
+            $changed = false;
+
+            foreach ($keys as [$name, $subfieldName]) {
+                $paths = $subfieldName === null
+                    ? [$name]
+                    : array_map(fn ($row) => $name.'.'.$row.'.'.$subfieldName, array_keys((array) $request->file($name)));
+
+                foreach ($paths as $path) {
+                    foreach ((array) $request->file($path) as $index => $file) {
+                        if ($file instanceof UploadedFile && filled(Arr::get($input, $path.'.'.$index))) {
+                            Arr::set($input, $path.'.'.$index, null);
+                            $changed = true;
+                        }
+                    }
+                }
+            }
+
+            if ($changed) {
+                $request->request->replace($input);
+            }
+        }
     }
 
     /**
