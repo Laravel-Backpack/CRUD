@@ -897,6 +897,41 @@ class CrudPanelFieldsTest extends BaseCrudPanel
         $this->assertNull($this->crudPanel->fields()['test1']['type'] ?? null);
     }
 
+    public function testForgottenFieldAttributeStaysRemovedAfterFluentUpdate()
+    {
+        $field = $this->crudPanel->field('test1')->prefix('$')->suffix(' EUR');
+
+        $field->forget('suffix')->label('Updated');
+
+        $attributes = $this->crudPanel->fields()['test1'];
+        $this->assertSame('Updated', $attributes['label']);
+        $this->assertSame('$', $attributes['prefix']);
+        $this->assertArrayNotHasKey('suffix', $attributes);
+        $this->assertArrayNotHasKey('suffix', $field->getAttributes());
+    }
+
+    public function testForgottenFieldAttributeStaysRemovedAfterReordering()
+    {
+        $field = $this->crudPanel->field('test1')->suffix(' EUR');
+        $this->crudPanel->field('test2');
+
+        $field->forget('suffix')->makeLast();
+
+        $this->assertSame(['test2', 'test1'], array_keys($this->crudPanel->fields()));
+        $this->assertArrayNotHasKey('suffix', $this->crudPanel->fields()['test1']);
+        $this->assertArrayNotHasKey('suffix', $field->getAttributes());
+    }
+
+    public function testForgottenFieldAttributeCanBeSetAgain()
+    {
+        $field = $this->crudPanel->field('test1')->suffix(' EUR');
+
+        $field->forget('suffix')->forget('missing_attribute')->suffix(' USD');
+
+        $this->assertSame(' USD', $this->crudPanel->fields()['test1']['suffix']);
+        $this->assertSame(' USD', $field->getAttributes()['suffix']);
+    }
+
     public function testItCanRemoveFieldFluently()
     {
         $this->crudPanel->field('test1')->type('test');

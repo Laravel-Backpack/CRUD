@@ -125,6 +125,7 @@ class CrudColumn
     public function forget($attribute)
     {
         $this->crud()->removeColumnAttribute($this->attributes['name'], $attribute);
+        unset($this->attributes[$attribute]);
 
         return $this;
     }

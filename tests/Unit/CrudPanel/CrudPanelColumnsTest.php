@@ -794,6 +794,41 @@ class CrudPanelColumnsTest extends \Backpack\CRUD\Tests\config\CrudPanel\BaseCru
         $this->assertNull($this->crudPanel->columns()['test1']['type'] ?? null);
     }
 
+    public function testForgottenColumnAttributeStaysRemovedAfterFluentUpdate()
+    {
+        $column = $this->crudPanel->column('test1')->prefix('$')->suffix(' EUR');
+
+        $column->forget('suffix')->label('Updated');
+
+        $attributes = $this->crudPanel->columns()['test1'];
+        $this->assertSame('Updated', $attributes['label']);
+        $this->assertSame('$', $attributes['prefix']);
+        $this->assertArrayNotHasKey('suffix', $attributes);
+        $this->assertArrayNotHasKey('suffix', $column->getAttributes());
+    }
+
+    public function testForgottenColumnAttributeStaysRemovedAfterReordering()
+    {
+        $column = $this->crudPanel->column('test1')->suffix(' EUR');
+        $this->crudPanel->column('test2');
+
+        $column->forget('suffix')->makeLast();
+
+        $this->assertSame(['test2', 'test1'], array_keys($this->crudPanel->columns()));
+        $this->assertArrayNotHasKey('suffix', $this->crudPanel->columns()['test1']);
+        $this->assertArrayNotHasKey('suffix', $column->getAttributes());
+    }
+
+    public function testForgottenColumnAttributeCanBeSetAgain()
+    {
+        $column = $this->crudPanel->column('test1')->suffix(' EUR');
+
+        $column->forget('suffix')->forget('missing_attribute')->suffix(' USD');
+
+        $this->assertSame(' USD', $this->crudPanel->columns()['test1']['suffix']);
+        $this->assertSame(' USD', $column->getAttributes()['suffix']);
+    }
+
     public function testItCanRemoveColumnFluently()
     {
         $this->crudPanel->column('test1')->type('test');

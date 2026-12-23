@@ -127,6 +127,7 @@ class CrudField
     public function forget($attribute)
     {
         $this->crud()->removeFieldAttribute($this->attributes['name'], $attribute);
+        unset($this->attributes[$attribute]);
 
         return $this;
     }
