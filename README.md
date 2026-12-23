@@ -76,8 +76,7 @@ Please see [demo.backpackforlaravel.com](https://demo.backpackforlaravel.com/adm
 
 Start with the ["Introduction" page in our docs](https://backpackforlaravel.com/docs/introduction) in our docs. It will explain what you can do with Backpack, and let you choose a guide, depending on how you like to learn:
 - a 59-minute ["Getting Started" video course](https://backpackforlaravel.com/docs/getting-started-videos);
-- a 20-minute ["Getting Started" text course](https://backpackforlaravel.com/docs/getting-started-basics);
-- a 4-day, 5min/day ["Getting Started" drip email course](https://sendy.digitallyhappy.com/subscription?f=jlldf83763papd2Ifee0838Xs65TkXSvi17yEAuEnJiNj9ct53p5tikGHM4OkvpCeFUCbwcEYRt763ZSTILFXRWWEQ);
+- a 20-minute ["Getting Started" text course](https://backpackforlaravel.com/docs/getting-started-basics).
 
 ## Install
 
