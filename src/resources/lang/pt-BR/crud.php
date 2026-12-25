@@ -14,6 +14,7 @@ return [
     */
 
     // Forms
+    'save_action_save_and_list' => 'Salvar e listar itens',
     'save_action_save_and_new' => 'Salvar e criar novo item',
     'save_action_save_and_edit' => 'Salvar e editar item',
     'save_action_save_and_back' => 'Salvar e voltar',
@@ -61,13 +62,21 @@ return [
     // Bulk actions
     'bulk_no_entries_selected_title' => 'Nenhum registro selecionado',
     'bulk_no_entries_selected_message' => 'Por favor selecione um ou mais itens para realizar uma ação em massa.',
+    'bulk_operation_are_you_sure' => 'Você tem certeza que deseja realizar esta ação nestes :number registros?',
 
-    // Bulk confirmation
+    // Bulk delete
     'bulk_delete_are_you_sure' => 'Você tem certeza que deseja excluir estes :number registros?',
     'bulk_delete_sucess_title' => 'Registros excluídos!',
     'bulk_delete_sucess_message' => ' itens foram excluídos',
     'bulk_delete_error_title' => 'Exclusão falhou',
     'bulk_delete_error_message' => 'Um ou mais itens não foram puderam ser excluídos',
+
+    // Bulk clone
+    'bulk_clone_are_you_sure' => 'Você tem certeza que deseja clonar estes :number registros?',
+    'bulk_clone_sucess_title' => 'Registros clonados',
+    'bulk_clone_sucess_message' => ' itens foram clonados.',
+    'bulk_clone_error_title' => 'Clonagem falhou',
+    'bulk_clone_error_message' => 'Um ou mais registros não puderam ser criados. Por favor, tente novamente.',
 
     // Ajax errors
     'ajax_error_title' => 'Erro',
@@ -76,7 +85,7 @@ return [
     // DataTables translation
     'emptyTable' => 'Nenhum dado cadastrado na tabela',
     'info' => 'Exibindo _START_ a _END_ de _TOTAL_ registros',
-    'infoEmpty' => '',
+    'infoEmpty' => 'Nenhum registro',
     'infoFiltered' => '(filtrados de _MAX_ registros)',
     'infoPostFix' => '.',
     'thousands' => ',',
@@ -104,6 +113,11 @@ return [
         'print' => 'Imprimir',
         'column_visibility' => 'Visibilidade da coluna',
     ],
+    'custom_views' => [
+        'title' => 'visualizações personalizadas',
+        'title_short' => 'visualizações',
+        'default' => 'padrão',
+    ],
 
     // global crud - errors
     'unauthorized_access' => 'Acesso negado - você não possui a permissão necessária para acessar esta página.',
@@ -129,9 +143,24 @@ return [
     'filters' => 'Filtros',
     'toggle_filters' => 'Alternar filtros',
     'remove_filters' => 'Remover filtros',
+    'apply' => 'Aplicar',
+
+    //filters language strings
+    'today' => 'Hoje',
+    'yesterday' => 'Ontem',
+    'last_7_days' => 'Últimos 7 dias',
+    'last_30_days' => 'Últimos 30 dias',
+    'this_month' => 'Este mês',
+    'last_month' => 'Mês passado',
+    'custom_range' => 'Período personalizado',
+    'weekLabel' => 'S',
 
     // Fields
     'browse_uploads' => 'Pesquisar uploads',
+    'select_all' => 'Selecionar todos',
+    'unselect_all' => 'Desmarcar todos',
+    'select_files' => 'Selecionar todos os arquivos',
+    'select_file' => 'Selecionar arquivo',
     'clear' => 'Limpar',
     'page_link' => 'URL da Página',
     'page_link_placeholder' => 'http://exemplo.com',
@@ -139,16 +168,26 @@ return [
     'internal_link_placeholder' => 'Endereço interno. Ex: \'admin/pagina\' (sem aspas) para \':url\'',
     'external_link' => 'Link Externo',
     'choose_file' => 'Escolher arquivo',
-    'select_all' => 'Selecionar todos',
-    'select_files' => 'Selecionar todos os arquivos',
-    'select_file' => 'Selecionar arquivo',
     'new_item' => 'Novo Item',
     'select_entry' => 'Selecionar um registro',
     'select_entries' => 'Selecionar registros',
+    'select_value_not_in_options' => 'O valor atual não está disponível na lista de opções.',
+    'upload_multiple_files_selected' => 'Arquivos selecionados. Depois de salvar, eles aparecerão acima.',
+    'upload_file_type_not_allowed' => 'O tipo de arquivo ":extension" não é permitido.',
+    'image_file_too_big' => 'Por favor, escolha uma imagem com menos de :size bytes.',
+    'image_not_an_image' => '<strong>Por favor, escolha um arquivo de imagem</strong><br>O arquivo que você escolheu não parece ser uma imagem.',
+    'date_picker_wrong_format' => '<strong>Ops!</strong><br>Não reconhecemos esse formato de data. Certifique-se de usar a combinação aaaa mm dd.',
+    'video_unknown_error' => 'Ocorreu um erro desconhecido, por favor, tente novamente.',
+    'video_invalid_url' => 'Por favor, informe uma URL válida do YouTube ou do Vimeo.',
+    'video_id_not_detected' => 'Não foi possível detectar um ID do YouTube ou do Vimeo. Por favor, tente obter a URL novamente.',
+    'video_still_loading' => '<strong>Por favor, aguarde.</strong><br>Os detalhes do vídeo ainda estão sendo carregados. Aguarde um momento ou tente novamente.',
 
     //Table field
     'table_cant_add' => 'Não foi possível adicionar um(a) novo(a) :entity',
     'table_max_reached' => 'Limite de :max alcançado',
+
+    // google_map
+    'google_map_locate' => 'Obter minha localização',
 
     // File manager
     'file_manager' => 'Gerenciador de Arquivos',
@@ -156,4 +195,30 @@ return [
     // InlineCreateOperation
     'related_entry_created_success' => 'Registro relacionado foi criado e selecionado.',
     'related_entry_created_error' => 'Não foi possível criar um registro relacionado.',
+    'inline_saving' => 'Salvando...',
+
+    // returned when no translations found in select inputs
+    'empty_translations' => '(vazio)',
+
+    // Date & time localization for air-datepicker
+    'date_time' => [
+        'days' => ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'],
+        'daysShort' => ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
+        'daysMin' => ['Do', 'Se', 'Te', 'Qu', 'Qu', 'Se', 'Sá'],
+        'months' => ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'],
+        'monthsShort' => ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+        'dateFormat' => 'dd/MM/yyyy',
+        'timeFormat' => 'HH:mm',
+        'firstDay' => 0, // 0 = Sunday
+    ],
+
+    // Quick button messages
+    'quick_button_ajax_error_title' => 'A solicitação falhou!',
+    'quick_button_ajax_error_message' => 'Ocorreu um erro ao processar sua solicitação.',
+    'quick_button_ajax_success_title' => 'Solicitação concluída!',
+    'quick_button_ajax_success_message' => 'Sua solicitação foi concluída com sucesso.',
+
+    // translations
+    'no_attributes_translated' => 'Este registro não está traduzido para :locale.',
+    'no_attributes_translated_href_text' => 'Preencher os campos a partir de :locale',
 ];
