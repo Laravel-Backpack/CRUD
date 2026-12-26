@@ -1,0 +1,102 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Backpack\Base Language Lines
+    |--------------------------------------------------------------------------
+    */
+
+    'registration_closed' => 'Qeydiyyat bağlıdır.',
+    'no_email_column' => 'İstifadəçilərin e-poçt ünvanı yoxdur.',
+    'first_page_you_see' => 'Daxil olduqdan sonra gördüyünüz ilk səhifə',
+    'login_status' => 'Giriş statusu',
+    'logged_in' => 'Daxil olmusunuz!',
+    'toggle_navigation' => 'Naviqasiyanı aç/bağla',
+    'administration' => 'İDARƏETMƏ',
+    'user' => 'İSTİFADƏÇİ',
+    'logout' => 'Çıxış',
+    'login' => 'Daxil ol',
+    'register' => 'Qeydiyyatdan keç',
+    'name' => 'Ad',
+    'email_address' => 'E-poçt ünvanı',
+    'email' => 'E-poçt',
+    'username' => 'İstifadəçi adı',
+    'password' => 'Şifrə',
+    'old_password' => 'Köhnə şifrə',
+    'current_password' => 'Cari şifrə',
+    'new_password' => 'Yeni şifrə',
+    'confirm_password' => 'Şifrəni təsdiq edin',
+    'remember_me' => 'Məni xatırla',
+    'forgot_your_password' => 'Şifrənizi unutmusunuz?',
+    'reset_password' => 'Şifrəni sıfırla',
+    'send_reset_link' => 'Şifrə sıfırlama keçidini göndər',
+    'click_here_to_reset' => 'Şifrənizi sıfırlamaq üçün bura klikləyin',
+    'change_password' => 'Şifrəni dəyiş',
+    'unauthorized' => 'İcazəsiz.',
+    'dashboard' => 'İdarə paneli',
+    'handcrafted_by' => 'Hazırlayan:',
+    'powered_by' => 'Dəstəkləyən:',
+    'my_account' => 'Hesabım',
+    'update_account_info' => 'Hesab məlumatlarını yenilə',
+    'save' => 'Yadda saxla',
+    'cancel' => 'Ləğv et',
+    'error' => 'Xəta',
+    'success' => 'Uğurlu',
+    'warning' => 'Xəbərdarlıq',
+    'notice' => 'Bildiriş',
+    'old_password_incorrect' => 'Köhnə şifrə yanlışdır.',
+    'password_dont_match' => 'Şifrələr uyğun gəlmir.',
+    'password_empty' => 'Hər iki şifrə sahəsinin doldurulduğuna əmin olun.',
+    'password_updated' => 'Şifrə yeniləndi.',
+    'account_updated' => 'Hesab uğurla yeniləndi.',
+    'unknown_error' => 'Naməlum xəta baş verdi. Yenidən cəhd edin.',
+    'error_saving' => 'Yadda saxlayarkən xəta baş verdi. Yenidən cəhd edin.',
+    'session_expired_error' => 'Sessiyanızın vaxtı bitib. Hesabınıza yenidən daxil olun.',
+    'welcome' => 'Xoş gəlmisiniz!',
+    'use_sidebar' => 'Məzmun yaratmaq, redaktə etmək və ya silmək üçün soldakı paneldən istifadə edin.',
+
+    'error_page' => [
+        'title' => 'Xəta :error',
+        'button' => 'Ana səhifəyə qayıt',
+        'message_4xx' => '<a :href_back>Geri qayıdın</a> və ya <a :href_homepage>ana səhifəmizə</a> keçin.',
+        'message_500' => 'Daxili server xətası baş verdi. Xəta davam edərsə, tərtibatçı komanda ilə əlaqə saxlayın.',
+        'message_503' => 'Server həddindən artıq yüklənib və ya texniki xidmətdədir. Sonra yenidən cəhd edin.',
+        '400' => 'Yanlış sorğu.',
+        '401' => 'İcazəsiz əməliyyat.',
+        '403' => 'Giriş qadağandır.',
+        '404' => 'Səhifə tapılmadı.',
+        '405' => 'Metoda icazə verilmir.',
+        '408' => 'Sorğunun vaxtı bitdi.',
+        '429' => 'Həddindən çox sorğu.',
+        '500' => 'Problem sizdə deyil, bizdədir.',
+        '503' => 'Server texniki xidmətdədir və ya həddindən artıq yüklənib.',
+
+    ],
+
+    'password_reset' => [
+        'greeting' => 'Salam!',
+        'subject' => 'Şifrə sıfırlama bildirişi',
+        'line_1' => 'Bu e-poçtu hesabınız üçün şifrə sıfırlama sorğusu aldığımıza görə alırsınız.',
+        'line_2' => 'Şifrənizi sıfırlamaq üçün aşağıdakı düyməyə klikləyin:',
+        'button' => 'Şifrəni sıfırla',
+        'notice' => 'Şifrə sıfırlama sorğusu göndərməmisinizsə, heç bir əməliyyat tələb olunmur.',
+    ],
+
+    'step' => 'Addım',
+    'confirm_email' => 'E-poçtu təsdiq edin',
+    'choose_new_password' => 'Yeni şifrə seçin',
+    'confirm_new_password' => 'Yeni şifrəni təsdiq edin',
+    'throttled' => 'Siz artıq bu yaxınlarda şifrə sıfırlama sorğusu göndərmisiniz. E-poçtunuzu yoxlayın. Məktubumuz gəlməsə, sonra yenidən cəhd edin.',
+    'throttled_request' => 'Cəhd limitini aşdınız. Bir neçə dəqiqə gözləyib yenidən cəhd edin.',
+    'reset_link_sent' => 'Bu e-poçt ünvanı ilə hesab varsa, ona şifrə sıfırlama keçidi göndərdik.',
+
+    'verify_email' => [
+        'email_verification' => 'E-poçtun təsdiqlənməsi',
+        'verification_link_sent' => 'E-poçt ünvanınıza təsdiq keçidi göndərildi.',
+        'email_verification_required' => 'Sizə göndərdiyimiz keçidə klikləyərək e-poçt ünvanınızı təsdiq edin.',
+        'resend_verification_link' => 'Keçidi yenidən göndər',
+        'email_sent_with_success' => 'E-poçt təsdiq keçidi uğurla göndərildi.',
+    ],
+];

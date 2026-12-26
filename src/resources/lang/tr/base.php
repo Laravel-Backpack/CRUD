@@ -1,0 +1,102 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Backpack\Base Language Lines
+    |--------------------------------------------------------------------------
+    */
+
+    'registration_closed' => 'Kayıt kapalı.',
+    'no_email_column' => 'Kullanıcıların ilişkili bir e-posta adresi yok.',
+    'first_page_you_see' => 'Giriş yaptıktan sonra gördüğünüz ilk sayfa',
+    'login_status' => 'Oturum durumu',
+    'logged_in' => 'Giriş yaptınız!',
+    'toggle_navigation' => 'Menüyü aç/kapat',
+    'administration' => 'YÖNETİM',
+    'user' => 'KULLANICI',
+    'logout' => 'Çıkış yap',
+    'login' => 'Giriş yap',
+    'register' => 'Kayıt ol',
+    'name' => 'Ad',
+    'email_address' => 'E-posta adresi',
+    'email' => 'E-posta',
+    'username' => 'Kullanıcı adı',
+    'password' => 'Parola',
+    'old_password' => 'Eski parola',
+    'current_password' => 'Mevcut parola',
+    'new_password' => 'Yeni parola',
+    'confirm_password' => 'Parolayı onayla',
+    'remember_me' => 'Beni hatırla',
+    'forgot_your_password' => 'Parolanızı mı unuttunuz?',
+    'reset_password' => 'Parolayı sıfırla',
+    'send_reset_link' => 'Parola sıfırlama bağlantısı gönder',
+    'click_here_to_reset' => 'Parolanızı sıfırlamak için buraya tıklayın',
+    'change_password' => 'Parolayı değiştir',
+    'unauthorized' => 'Yetkisiz.',
+    'dashboard' => 'Gösterge paneli',
+    'handcrafted_by' => 'Hazırlayan:',
+    'powered_by' => 'Altyapı:',
+    'my_account' => 'Hesabım',
+    'update_account_info' => 'Hesap bilgilerini güncelle',
+    'save' => 'Kaydet',
+    'cancel' => 'İptal',
+    'error' => 'Hata',
+    'success' => 'Başarılı',
+    'warning' => 'Uyarı',
+    'notice' => 'Bildirim',
+    'old_password_incorrect' => 'Eski parola yanlış.',
+    'password_dont_match' => 'Parolalar eşleşmiyor.',
+    'password_empty' => 'Her iki parola alanının da doldurulduğundan emin olun.',
+    'password_updated' => 'Parola güncellendi.',
+    'account_updated' => 'Hesap başarıyla güncellendi.',
+    'unknown_error' => 'Bilinmeyen bir hata oluştu. Lütfen tekrar deneyin.',
+    'error_saving' => 'Kaydederken hata oluştu. Lütfen tekrar deneyin.',
+    'session_expired_error' => 'Oturumunuzun süresi doldu. Lütfen hesabınıza tekrar giriş yapın.',
+    'welcome' => 'Hoş geldiniz!',
+    'use_sidebar' => 'İçerik oluşturmak, düzenlemek veya silmek için soldaki kenar çubuğunu kullanın.',
+
+    'error_page' => [
+        'title' => 'Hata :error',
+        'button' => 'Ana sayfaya dön',
+        'message_4xx' => 'Lütfen <a :href_back>geri dönün</a> veya <a :href_homepage>ana sayfamıza</a> gidin.',
+        'message_500' => 'Dahili bir sunucu hatası oluştu. Hata devam ederse lütfen geliştirme ekibiyle iletişime geçin.',
+        'message_503' => 'Sunucu aşırı yüklü veya bakımda. Lütfen daha sonra tekrar deneyin.',
+        '400' => 'Hatalı istek.',
+        '401' => 'Yetkisiz işlem.',
+        '403' => 'Erişim yasak.',
+        '404' => 'Sayfa bulunamadı.',
+        '405' => 'Bu yönteme izin verilmiyor.',
+        '408' => 'İstek zaman aşımına uğradı.',
+        '429' => 'Çok fazla istek.',
+        '500' => 'Sorun sizde değil, bizde.',
+        '503' => 'Sunucu bakımda veya aşırı yüklü.',
+
+    ],
+
+    'password_reset' => [
+        'greeting' => 'Merhaba!',
+        'subject' => 'Parola sıfırlama bildirimi',
+        'line_1' => 'Bu e-postayı, hesabınız için bir parola sıfırlama isteği aldığımız için alıyorsunuz.',
+        'line_2' => 'Parolanızı sıfırlamak için aşağıdaki düğmeye tıklayın:',
+        'button' => 'Parolayı sıfırla',
+        'notice' => 'Parola sıfırlama isteğinde bulunmadıysanız başka bir işlem yapmanız gerekmez.',
+    ],
+
+    'step' => 'Adım',
+    'confirm_email' => 'E-postayı onayla',
+    'choose_new_password' => 'Yeni parola seç',
+    'confirm_new_password' => 'Yeni parolayı onayla',
+    'throttled' => 'Kısa süre önce zaten parola sıfırlama isteğinde bulundunuz. Lütfen e-postanızı kontrol edin. E-postamız gelmezse daha sonra tekrar deneyin.',
+    'throttled_request' => 'Deneme sınırını aştınız. Lütfen birkaç dakika bekleyip tekrar deneyin.',
+    'reset_link_sent' => 'Bu e-posta adresine ait bir hesap varsa parola sıfırlama bağlantısını gönderdik.',
+
+    'verify_email' => [
+        'email_verification' => 'E-posta doğrulama',
+        'verification_link_sent' => 'E-posta adresinize bir doğrulama bağlantısı gönderildi.',
+        'email_verification_required' => 'Lütfen size gönderdiğimiz bağlantıya tıklayarak e-posta adresinizi doğrulayın.',
+        'resend_verification_link' => 'Bağlantıyı yeniden gönder',
+        'email_sent_with_success' => 'E-posta doğrulama bağlantısı başarıyla gönderildi.',
+    ],
+];
