@@ -12,11 +12,13 @@
 // But this will change at some point, and we will only support [pt-BR].
 
 return [
+
     /*
     |--------------------------------------------------------------------------
     | Backpack\Base Language Lines
     |--------------------------------------------------------------------------
     */
+
     'registration_closed' => 'Novos registros estão desabiltados.',
     'no_email_column' => 'Usuários não possuem um endereço de email associado.',
     'first_page_you_see' => 'A primeira página que você vê depois de logar',
@@ -30,8 +32,11 @@ return [
     'register' => 'Registrar',
     'name' => 'Nome',
     'email_address' => 'E-Mail',
+    'email' => 'E-mail',
+    'username' => 'Nome de usuário',
     'password' => 'Senha',
     'old_password' => 'Senha antiga',
+    'current_password' => 'Senha atual',
     'new_password' => 'Nova senha',
     'confirm_password' => 'Confirmar senha',
     'remember_me' => 'Manter-me logado',
@@ -78,6 +83,7 @@ return [
         '429' => 'Muitas solicitações.',
         '500' => 'Não é você, sou eu.',
         '503' => 'Servidor em manutenção ou sobrecarregado.',
+
     ],
 
     'password_reset' => [
@@ -88,8 +94,20 @@ return [
         'button' => 'Redefinir Senha',
         'notice' => 'Se você não solicitou uma redefinição de senha, nenhuma ação adicional é necessária.',
     ],
+
     'step' => 'Passo',
     'confirm_email' => 'Confirmar E-mail',
     'choose_new_password' => 'Escolher Nova Senha',
     'confirm_new_password' => 'Confirmar Nova senha',
+    'throttled' => 'Você já solicitou uma redefinição de senha recentemente. Verifique seu e-mail. Se não receber nossa mensagem, tente novamente mais tarde.',
+    'throttled_request' => 'Você excedeu o limite de tentativas. Aguarde alguns minutos e tente novamente.',
+    'reset_link_sent' => 'Se existir uma conta com esse endereço de e-mail, enviamos para ele um link de redefinição de senha.',
+
+    'verify_email' => [
+        'email_verification' => 'Verificação de e-mail',
+        'verification_link_sent' => 'Um link de verificação foi enviado para o seu endereço de e-mail.',
+        'email_verification_required' => 'Verifique seu endereço de e-mail clicando no link que enviamos para você.',
+        'resend_verification_link' => 'Reenviar link',
+        'email_sent_with_success' => 'Link de verificação de e-mail enviado com sucesso.',
+    ],
 ];
